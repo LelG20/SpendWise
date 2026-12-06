@@ -38,5 +38,12 @@ The full guide is not in the repo. What it means for the build:
 - **The demo must cover:** the project structure and workflow, how the database talks to the app, and the database design.
 - **AI rules:** AI use is allowed, but the student must understand and defend every line and acknowledge significant AI use. Marks are lost in Technical Defense and Q&A if they can't. Prefer clear code over clever code.
 
+## Working agreement (set by the student)
+- **Simple, well-commented code.** Readability wins over cleverness every time.
+- **Pace to the student's understanding.** Build one small piece at a time and explain it. Check the student follows before moving on. Don't dump whole features at once.
+- **Small commits.** Commit after each meaningful step, with a clear message.
+- **The UI must be outstanding.** Aim for polished, modern, distinctive design: strong typography, a consistent color system, good spacing, smooth micro-interactions, and a dashboard that looks great in a demo. No generic default look. Keep it in plain CSS and JS, no frameworks.
+- **Slides at the end are made with Gamma** (via the Gamma connector, if the session has it) and must match the app's quality. Cover the 5–6 required slides with real app screenshots, and use the app's colors and fonts so the deck matches. The guide asks for a *Microsoft PowerPoint* presentation, so export the deck from Gamma as `.pptx` for submission.
+
 ## Status
 Context set up on 2026-12-06. No code yet.
