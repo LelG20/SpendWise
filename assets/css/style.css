@@ -1,0 +1,181 @@
+/* =============================================================
+   SpendWise stylesheet
+   One file for the whole app. Sections:
+     1. Design tokens (colors, fonts, sizes)
+     2. Base (page defaults)
+     3. Buttons
+     4. Forms
+     5. Sign-up / log-in pages
+   ============================================================= */
+
+
+/* ---------- 1. Design tokens ----------
+   CSS variables: define a value once, use it everywhere with var().
+   Changing a color here changes it across the whole app. */
+:root {
+    /* Colors: the Jacaranda palette */
+    --canvas: #F1EEF6;   /* page background */
+    --tile:   #FFFFFF;   /* cards and panels */
+    --plum:   #261A3B;   /* main text, dark data */
+    --bloom:  #6A4BC4;   /* jacaranda purple: buttons, links */
+    --bloom-dark: #5636B0; /* button hover */
+    --lilac:  #CFC3EE;   /* light data, borders */
+    --mist:   #E8E2F3;   /* dividers, empty bar tracks */
+    --muted:  #74698A;   /* secondary text */
+    --rose:   #C2335B;   /* errors and over-budget only */
+    --leaf:   #2F8F5B;   /* money in only */
+
+    /* Fonts */
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-body: 'Hanken Grotesk', system-ui, sans-serif;
+
+    /* Corner roundness */
+    --radius-sm: 10px;   /* inputs, tiles */
+    --radius-pill: 999px; /* buttons */
+}
+
+
+/* ---------- 2. Base ---------- */
+
+/* border-box: an element's width includes its padding and border,
+   which makes layouts much easier to reason about. */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--plum);
+    background: var(--canvas);
+}
+
+h1, h2, h3, p { margin: 0; }
+
+a { color: var(--bloom); font-weight: 600; }
+
+/* Money columns line up when every digit is the same width. */
+.num { font-variant-numeric: tabular-nums; }
+
+/* A clear outline for keyboard users (Tab key), never for mouse clicks. */
+:focus-visible { outline: 3px solid var(--bloom); outline-offset: 2px; }
+
+
+/* ---------- 3. Buttons ---------- */
+.btn {
+    display: inline-block;
+    border: 0;
+    border-radius: var(--radius-pill);
+    padding: 13px 24px;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: var(--bloom);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+.btn:hover  { background: var(--bloom-dark); }
+.btn:active { transform: scale(0.98); }  /* a small "press" when clicked */
+.btn-block  { width: 100%; }
+
+
+/* ---------- 4. Forms ---------- */
+.field { margin-bottom: 18px; }
+
+.field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.field input {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    color: var(--plum);
+    background: var(--tile);
+    border: 1.5px solid var(--lilac);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Highlight the box being typed in. */
+.field input:focus {
+    outline: none;
+    border-color: var(--bloom);
+    box-shadow: 0 0 0 4px var(--mist);
+}
+
+.field .hint { margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+
+/* ---------- 5. Sign-up / log-in pages ----------
+   Two columns on a computer: a dark brand panel on the left and
+   the form on the right. On a phone the panel shrinks to a header. */
+.auth {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+.auth-brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px;
+    color: #fff;
+    background: var(--plum);
+}
+
+.logo {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 400;
+    line-height: 1;
+}
+.logo span { color: var(--lilac); }
+
+.auth-brand h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(40px, 5vw, 64px);  /* grows with the screen, within limits */
+    line-height: 1.05;
+    max-width: 12ch;
+}
+.auth-brand p { margin-top: 16px; max-width: 38ch; color: var(--lilac); }
+
+/* The small cash-flow drawing: same idea as the dashboard chart. */
+.auth-art { width: 100%; max-width: 460px; height: auto; }
+
+.auth-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+}
+
+.auth-form { width: 100%; max-width: 400px; }
+
+.auth-form h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 40px;
+    margin-bottom: 6px;
+}
+.auth-form .lead { color: var(--muted); margin-bottom: 28px; }
+.auth-form .switch { margin-top: 20px; text-align: center; color: var(--muted); }
+
+/* Phones and small tablets: stack the two columns. */
+@media (max-width: 820px) {
+    .auth { grid-template-columns: 1fr; }
+    .auth-brand { padding: 28px 24px; gap: 20px; }
+    .auth-brand h1 { font-size: 34px; max-width: none; }
+    .auth-art { display: none; }   /* decoration only, so hide it to save space */
+    .auth-main { padding: 32px 20px 48px; align-items: flex-start; }
+}
+
+/* Respect people who turn off animations in their system settings. */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
