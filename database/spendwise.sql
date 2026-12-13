@@ -13,9 +13,9 @@ USE spendwise;
 -- users: one row per person who signs up.
 -- We store a password HASH (from PHP's password_hash), never the
 -- real password, so a leaked database does not leak passwords.
--- To delete a user: DELETE their transactions first, then the
--- user. (Deleting the user alone fails, because their own
--- categories are still used by their transactions.)
+-- To delete a user: DELETE their transactions and transfers
+-- first, then the user. (Deleting the user alone fails, because
+-- their own categories and accounts are still in use.)
 -- -------------------------------------------------------------
 CREATE TABLE users (
     id            INT AUTO_INCREMENT PRIMARY KEY,
@@ -55,6 +55,27 @@ CREATE TABLE categories (
 ) ENGINE=InnoDB;
 
 -- -------------------------------------------------------------
+-- accounts: where a user keeps money (M-Pesa, Cash, Bank...).
+-- Every new user gets a "Cash" account at sign-up, so their first
+-- transaction always has an account to go into.
+--
+-- The current balance is NOT stored. It is calculated:
+--   opening_balance + income - expenses + transfers in - transfers out
+-- A stored balance could drift out of sync with the transactions;
+-- a calculated one is always right.
+-- -------------------------------------------------------------
+CREATE TABLE accounts (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    user_id         INT NOT NULL,
+    name            VARCHAR(50) NOT NULL,
+    type            ENUM('mobile_money', 'cash', 'bank', 'other') NOT NULL,
+    icon            VARCHAR(10) NOT NULL,         -- an emoji shown in the UI
+    opening_balance DECIMAL(10,2) NOT NULL DEFAULT 0,  -- money already there when added
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- -------------------------------------------------------------
 -- transactions: every income or expense a user records.
 -- DECIMAL(10,2) stores money exactly; FLOAT would cause rounding
 -- errors (0.1 + 0.2 != 0.3).
@@ -63,6 +84,7 @@ CREATE TABLE transactions (
     id               INT AUTO_INCREMENT PRIMARY KEY,
     user_id          INT NOT NULL,
     category_id      INT NOT NULL,
+    account_id       INT NOT NULL,                -- which account the money left or entered
     amount           DECIMAL(10,2) NOT NULL CHECK (amount > 0),
     description      VARCHAR(255),
     transaction_date DATE NOT NULL,
@@ -71,8 +93,34 @@ CREATE TABLE transactions (
     FOREIGN KEY (user_id)     REFERENCES users(id)      ON DELETE CASCADE,
     -- A category in use cannot be deleted (RESTRICT).
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT,
+    -- An account with transactions cannot be deleted (RESTRICT).
+    FOREIGN KEY (account_id)  REFERENCES accounts(id)   ON DELETE RESTRICT,
     -- Speeds up "this user's transactions for this month", the dashboard's main query.
     INDEX idx_user_date (user_id, transaction_date)
+) ENGINE=InnoDB;
+
+-- -------------------------------------------------------------
+-- transfers: money moved between a user's own accounts, e.g.
+-- withdrawing KSh 1,000 from M-Pesa as cash. It is not income or
+-- spending, so it lives in its own table and never shows up in
+-- the budget or "money out" totals. (A withdrawal fee is real
+-- spending, so it is recorded as a normal expense.)
+-- -------------------------------------------------------------
+CREATE TABLE transfers (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    user_id         INT NOT NULL,
+    from_account_id INT NOT NULL,
+    to_account_id   INT NOT NULL,
+    amount          DECIMAL(10,2) NOT NULL CHECK (amount > 0),
+    note            VARCHAR(255),
+    transfer_date   DATE NOT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id)         REFERENCES users(id) ON DELETE CASCADE,
+    -- No ON DELETE rule = RESTRICT: an account with transfers cannot be deleted.
+    FOREIGN KEY (from_account_id) REFERENCES accounts(id),
+    FOREIGN KEY (to_account_id)   REFERENCES accounts(id),
+    -- Moving money from an account to itself makes no sense.
+    CHECK (from_account_id <> to_account_id)
 ) ENGINE=InnoDB;
 
 -- -------------------------------------------------------------
