@@ -46,4 +46,5 @@ The full guide is not in the repo. What it means for the build:
 - **Slides at the end are made with Gamma** (via the Gamma connector, if the session has it) and must match the app's quality. Cover the 5–6 required slides with real app screenshots, and use the app's colors and fonts so the deck matches. The guide asks for a *Microsoft PowerPoint* presentation, so export the deck from Gamma as `.pptx` for submission.
 
 ## Status
-Context set up on 2026-12-06. No code yet.
+- 2026-12-06: project context set up.
+- 2026-12-13: database schema written (`database/spendwise.sql`). No PHP or pages yet.
