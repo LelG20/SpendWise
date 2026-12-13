@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/style.css">
+    <!-- defer: download now, but run only after the page's HTML is ready. -->
+    <script src="assets/js/register.js" defer></script>
 </head>
 <body>
 <div class="auth">
@@ -44,29 +46,33 @@
     <main class="auth-main">
         <!-- method="post": send the data in the request body, not the URL,
              so the password never appears in the address bar or history. -->
-        <form class="auth-form" action="register.php" method="post">
+        <form class="auth-form" id="register-form" action="register.php" method="post">
             <h2>Create your account</h2>
             <p class="lead">It takes less than a minute.</p>
 
             <div class="field">
                 <label for="full_name">Full name</label>
-                <input type="text" id="full_name" name="full_name" autocomplete="name" required maxlength="100">
+                <input type="text" id="full_name" name="full_name" autocomplete="name" required maxlength="100" aria-describedby="full_name-error">
+                <p class="error" id="full_name-error"></p>
             </div>
 
             <div class="field">
                 <label for="email">Email</label>
-                <input type="email" id="email" name="email" autocomplete="email" required maxlength="150">
+                <input type="email" id="email" name="email" autocomplete="email" required maxlength="150" aria-describedby="email-error">
+                <p class="error" id="email-error"></p>
             </div>
 
             <div class="field">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" autocomplete="new-password" required minlength="8">
-                <p class="hint">At least 8 characters.</p>
+                <input type="password" id="password" name="password" autocomplete="new-password" required minlength="8" aria-describedby="password-hint password-error">
+                <p class="hint" id="password-hint">At least 8 characters.</p>
+                <p class="error" id="password-error"></p>
             </div>
 
             <div class="field">
                 <label for="confirm_password">Confirm password</label>
-                <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required minlength="8">
+                <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required minlength="8" aria-describedby="confirm_password-error">
+                <p class="error" id="confirm_password-error"></p>
             </div>
 
             <button type="submit" class="btn btn-block">Create account</button>

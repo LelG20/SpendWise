@@ -109,6 +109,17 @@ a { color: var(--bloom); font-weight: 600; }
 
 .field .hint { margin-top: 6px; font-size: 13px; color: var(--muted); }
 
+/* Error messages, filled in by JavaScript (or PHP).
+   :empty hides the box while it has no message. */
+.field .error { margin-top: 6px; font-size: 13px; font-weight: 500; color: var(--rose); }
+.field .error:empty { display: none; }
+
+/* A field with a problem gets a rose border. */
+.field input[aria-invalid="true"] { border-color: var(--rose); }
+.field input[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px #FBE3EA; }
+/* While an error is showing, hide the hint so they don't repeat each other. */
+.field input[aria-invalid="true"] ~ .hint { display: none; }
+
 
 /* ---------- 5. Sign-up / log-in pages ----------
    Two columns on a computer: a dark brand panel on the left and
