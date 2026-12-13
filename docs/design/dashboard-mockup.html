@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpendWise dashboard: Jacaranda × reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas:#F1EEF6;   /* app background, lilac-grey */
+    --tile:#FFFFFF;
+    --plum:#261A3B;     /* dark data + text */
+    --bloom:#6A4BC4;    /* jacaranda accent */
+    --lilac:#CFC3EE;    /* light data */
+    --mist:#E8E2F3;     /* tracks, dividers */
+    --muted:#74698A;
+    --rose:#C2335B;     /* over budget */
+    --leaf:#2F8F5B;     /* money in */
+    --r-tile:10px;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:'Hanken Grotesk',sans-serif; color:var(--plum); background:var(--canvas); }
+  .num { font-variant-numeric:tabular-nums; }
+  button { font:inherit; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--bloom); outline-offset:2px; }
+
+  .app { display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh; }
+
+  /* ---------- sidebar ---------- */
+  .side { padding:28px 18px; display:flex; flex-direction:column; gap:28px; border-right:1px solid var(--mist); background:#F7F5FA; }
+  .logo { font-family:'Instrument Serif',serif; font-size:30px; padding-left:10px; }
+  .logo span { color:var(--bloom); }
+  .nav { display:flex; flex-direction:column; gap:2px; }
+  .nav a { display:flex; gap:10px; align-items:center; padding:10px 12px; border-radius:8px; color:var(--plum); text-decoration:none; font-size:15px; }
+  .nav a:hover { background:var(--mist); }
+  .nav a.on { background:var(--plum); color:#fff; }
+  .me { margin-top:auto; display:flex; gap:10px; align-items:center; padding:10px; font-size:14px; }
+  .avatar { width:34px; height:34px; border-radius:50%; background:var(--bloom); color:#fff; display:grid; place-items:center; font-weight:600; }
+
+  /* ---------- main ---------- */
+  main { padding:28px 32px 40px; }
+  .top { display:flex; align-items:center; gap:16px; margin-bottom:22px; }
+  .top h1 { font-family:'Instrument Serif',serif; font-weight:400; font-size:40px; margin-right:auto; }
+  .month { border:1px solid var(--lilac); background:#fff; border-radius:99px; padding:9px 16px; font-size:14px; color:var(--plum); }
+  .btn { background:var(--bloom); color:#fff; border:0; border-radius:99px; padding:11px 20px; font-weight:600; font-size:15px; white-space:nowrap; transition:background .2s; }
+  .btn:hover { background:#5636B0; }
+
+  .tile { background:var(--tile); border-radius:var(--r-tile); padding:16px 18px; }
+  .tile h2 { font-size:13px; font-weight:500; color:var(--muted); margin-bottom:12px; }
+
+  /* KPI row */
+  .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+  .kpi .big { font-weight:300; font-size:38px; letter-spacing:-.5px; line-height:1.1; }
+  .kpi .big small { font-size:14px; font-weight:500; color:var(--muted); margin-left:4px; letter-spacing:0; }
+  .kpi .note { font-size:13px; color:var(--muted); margin-top:10px; }
+  .thin { height:6px; border-radius:3px; background:var(--mist); overflow:hidden; margin-top:12px; display:flex; }
+  .thin i { display:block; height:100%; background:var(--plum); }
+
+  /* rows */
+  .row2 { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:14px; margin-bottom:14px; }
+  .row3 { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:14px; }
+
+  /* cash flow chart */
+  .legend { display:flex; gap:16px; font-size:13px; color:var(--muted); margin:-4px 0 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+  .chart { width:100%; height:auto; display:block; }
+  .chart text { font-family:'Hanken Grotesk',sans-serif; font-size:12px; fill:var(--muted); }
+
+  /* spending vs budget */
+  .bud { display:grid; grid-template-columns:120px minmax(0,1fr) 56px; align-items:center; gap:10px; margin:10px 0; font-size:14px; }
+  .track { position:relative; height:12px; }
+  .track .limit { position:absolute; inset:0 auto 0 0; background:var(--lilac); border-radius:2px; }
+  .track .spent { position:absolute; inset:0 auto 0 0; background:var(--plum); border-radius:2px; }
+  .track .overrun { position:absolute; top:0; bottom:0; background:var(--rose); border-radius:0 2px 2px 0; }
+  .bud .pct { text-align:right; color:var(--muted); }
+  .bud .pct.bad { color:var(--rose); font-weight:600; }
+
+  /* accounts */
+  .acct { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--mist); }
+  .acct .ic { width:36px; height:36px; border-radius:50%; background:var(--canvas); display:grid; place-items:center; }
+  .acct div { flex:1; font-size:15px; }
+  .acct div em { display:block; font-style:normal; font-size:12px; color:var(--muted); }
+  .acct b { font-weight:500; }
+  .link { background:none; border:0; color:var(--bloom); font-weight:600; padding:12px 0 0; font-size:14px; }
+
+  /* table */
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font-weight:500; font-size:12px; color:var(--muted); padding:0 8px 10px; }
+  td { padding:11px 8px; border-top:1px solid var(--mist); }
+  td.amt, th.amt { text-align:right; }
+  .chip { display:inline-block; padding:2px 10px; border-radius:99px; background:var(--canvas); font-size:12px; white-space:nowrap; }
+  .cat { color:var(--muted); }
+  .in { color:var(--leaf); font-weight:600; }
+
+  /* goal pill card (echoes the reference's "25% workflow" pill) */
+  .goal { background:#fff; border-radius:999px; padding:14px 26px 14px 14px; display:flex; align-items:center; gap:16px; margin-bottom:14px;
+          box-shadow:0 18px 40px -18px rgba(38,26,59,.35); }
+  .goal svg { flex:none; }
+  .goal p { font-size:13px; color:var(--muted); }
+  .goal .gnum { font-family:'Instrument Serif',serif; font-size:30px; line-height:1.1; }
+  .goal .gnum small { font-family:'Hanken Grotesk'; font-size:13px; color:var(--muted); }
+
+  @media (max-width: 1100px) {
+    .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .row2, .row3 { grid-template-columns:minmax(0,1fr); }
+  }
+  @media (max-width: 760px) {
+    .app { grid-template-columns:minmax(0,1fr); }
+    .side { flex-direction:row; align-items:center; padding:12px 16px; gap:12px; overflow-x:auto; border-right:0; border-bottom:1px solid var(--mist); }
+    .logo { font-size:24px; padding:0; }
+    .nav { flex-direction:row; }
+    .nav a { white-space:nowrap; padding:8px 10px; font-size:14px; }
+    .me { display:none; }
+    main { padding:20px 16px 32px; }
+    .top { flex-wrap:wrap; }
+    .top h1 { font-size:32px; width:100%; }
+    .kpi .big { font-size:28px; }
+    .bud { grid-template-columns:96px minmax(0,1fr) 44px; font-size:13px; }
+    .hide-sm { display:none; }
+    .chart text { font-size:20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="logo">Spend<span>Wise</span></div>
+    <nav class="nav">
+      <a class="on" href="#">📊 Dashboard</a>
+      <a href="#">🧾 Transactions</a>
+      <a href="#">🎯 Budgets</a>
+      <a href="#">🌱 Savings goals</a>
+      <a href="#">🏷️ Categories</a>
+      <a href="#">👛 Accounts</a>
+    </nav>
+    <div class="me"><span class="avatar">W</span><span>Wanjiru K.</span></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <h1>Dashboard</h1>
+      <button class="month">December 2026 ▾</button>
+      <button class="btn">Add transaction</button>
+    </div>
+
+    <!-- KPI tiles -->
+    <section class="kpis">
+      <div class="tile kpi"><h2>Total balance</h2>
+        <div class="big num">30,250<small>KSh</small></div>
+        <p class="note">Across 3 accounts</p></div>
+      <div class="tile kpi"><h2>Money in</h2>
+        <div class="big num">18,000<small>KSh</small></div>
+        <p class="note">2 income entries this month</p></div>
+      <div class="tile kpi"><h2>Money out</h2>
+        <div class="big num">13,650<small>KSh</small></div>
+        <p class="note">24 expenses this month</p></div>
+      <div class="tile kpi"><h2>Left to spend</h2>
+        <div class="big num">4,350<small>KSh</small></div>
+        <div class="thin"><i style="width:75.8%"></i></div>
+        <p class="note">76% of this month's income spent</p></div>
+    </section>
+
+    <!-- chart + budgets -->
+    <section class="row2">
+      <div class="tile">
+        <h2>Cash flow, last 6 months</h2>
+        <div class="legend"><span><i style="background:var(--plum)"></i>Money in</span><span><i style="background:var(--lilac)"></i>Money out</span></div>
+        <svg class="chart" viewBox="0 0 560 230" role="img" aria-label="Money in and out per month, July to December">
+          <!-- gridlines: 0 at y=115, 90px = KSh 20,000 -->
+          <g stroke="#E8E2F3"><line x1="44" y1="25" x2="550" y2="25"/><line x1="44" y1="205" x2="550" y2="205"/></g>
+          <line x1="44" y1="115" x2="550" y2="115" stroke="#261A3B" stroke-width="1"/>
+          <text x="38" y="29" text-anchor="end">20k</text><text x="38" y="119" text-anchor="end">0</text><text x="38" y="209" text-anchor="end">20k</text>
+          <!-- months: in (up, plum) / out (down, lilac); past months softer, current month full -->
+          <g>
+            <rect x="72"  y="47.5" width="34" height="67.5" rx="3" fill="#9C8BC9"/><rect x="72"  y="115" width="34" height="54.5" rx="3" fill="#E4DCF6"/>
+            <rect x="156" y="47.5" width="34" height="67.5" rx="3" fill="#9C8BC9"/><rect x="156" y="115" width="34" height="66.6" rx="3" fill="#E4DCF6"/>
+            <rect x="240" y="31.7" width="34" height="83.3" rx="3" fill="#9C8BC9"/><rect x="240" y="115" width="34" height="62.6" rx="3" fill="#E4DCF6"/>
+            <rect x="324" y="43"   width="34" height="72"   rx="3" fill="#9C8BC9"/><rect x="324" y="115" width="34" height="68.4" rx="3" fill="#E4DCF6"/>
+            <rect x="408" y="38.5" width="34" height="76.5" rx="3" fill="#9C8BC9"/><rect x="408" y="115" width="34" height="76.1" rx="3" fill="#E4DCF6"/>
+          </g>
+          <rect x="492" y="34" width="34" height="81" rx="3" fill="#261A3B"/><rect x="492" y="115" width="34" height="61.4" rx="3" fill="#A996E6"/>
+          <text x="509" y="28" text-anchor="middle" style="fill:#261A3B;font-weight:600">+18k</text>
+          <text x="509" y="190" text-anchor="middle" style="fill:#261A3B;font-weight:600">−13.7k</text>
+          <g text-anchor="middle"><text x="89" y="224">Jul</text><text x="173" y="224">Aug</text><text x="257" y="224">Sep</text><text x="341" y="224">Oct</text><text x="425" y="224">Nov</text><text x="509" y="224" style="fill:#261A3B;font-weight:600">Dec</text></g>
+        </svg>
+      </div>
+
+      <div class="tile">
+        <h2>Spending vs budget</h2>
+        <!-- each track scaled to KSh 6,000 = 100% width -->
+        <div class="bud"><span>🍔 Food</span><div class="track"><i class="limit" style="width:100%"></i><i class="spent" style="width:90.3%"></i></div><span class="pct num">90%</span></div>
+        <div class="bud"><span>🚌 Transport</span><div class="track"><i class="limit" style="width:41.7%"></i><i class="spent" style="width:41.7%"></i><i class="overrun" style="left:41.7%;width:6.3%"></i></div><span class="pct bad num">115%</span></div>
+        <div class="bud"><span>🏠 Rent</span><div class="track"><i class="limit" style="width:46.7%"></i><i class="spent" style="width:46.7%"></i></div><span class="pct num">100%</span></div>
+        <div class="bud"><span>📚 Supplies</span><div class="track"><i class="limit" style="width:25%"></i><i class="spent" style="width:16.7%"></i></div><span class="pct num">67%</span></div>
+        <div class="bud"><span>🎬 Fun</span><div class="track"><i class="limit" style="width:25%"></i><i class="spent" style="width:15%"></i></div><span class="pct num">60%</span></div>
+        <div class="bud"><span>📱 Data</span><div class="track"><i class="limit" style="width:16.7%"></i><i class="spent" style="width:10.8%"></i></div><span class="pct num">65%</span></div>
+        <p class="legend" style="margin-top:12px"><span><i style="background:var(--plum)"></i>Spent</span><span><i style="background:var(--lilac)"></i>Budget</span><span><i style="background:var(--rose)"></i>Over</span></p>
+      </div>
+    </section>
+
+    <!-- table + side column -->
+    <section class="row3">
+      <div class="tile">
+        <h2>Recent transactions</h2>
+        <table>
+          <thead><tr><th>Date</th><th>Description</th><th class="hide-sm">Category</th><th>Account</th><th class="amt">Amount</th></tr></thead>
+          <tbody>
+            <tr><td class="num">12 Dec</td><td>Weekly shop</td><td class="cat hide-sm">🍔 Food › Groceries</td><td><span class="chip">📱 M-Pesa</span></td><td class="amt num">−1,240</td></tr>
+            <tr><td class="num">12 Dec</td><td>Town and back</td><td class="cat hide-sm">🚌 Transport › Matatu</td><td><span class="chip">💵 Cash</span></td><td class="amt num">−160</td></tr>
+            <tr><td class="num">11 Dec</td><td>Data bundle</td><td class="cat hide-sm">📱 Airtime &amp; Data</td><td><span class="chip">📱 M-Pesa</span></td><td class="amt num">−250</td></tr>
+            <tr><td class="num">10 Dec</td><td>Tutoring</td><td class="cat hide-sm">💼 Part-time Job</td><td><span class="chip">📱 M-Pesa</span></td><td class="amt num in">+3,000</td></tr>
+            <tr><td class="num">05 Dec</td><td>December rent</td><td class="cat hide-sm">🏠 Rent</td><td><span class="chip">🏦 Bank</span></td><td class="amt num">−2,800</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="goal">
+          <svg width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="39 percent saved">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#E8E2F3" stroke-width="6"/>
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#6A4BC4" stroke-width="6" stroke-linecap="round"
+                    stroke-dasharray="73.5 188.5" transform="rotate(-90 36 36)"/>
+            <text x="36" y="41" text-anchor="middle" font-family="Hanken Grotesk" font-size="15" font-weight="600" fill="#261A3B">39%</text>
+          </svg>
+          <div><p>Laptop fund</p><div class="gnum num">23,500 <small>of 60,000</small></div></div>
+        </div>
+
+        <div class="tile">
+          <h2>Accounts</h2>
+          <div class="acct"><span class="ic">📱</span><div>M-Pesa<em>Mobile money</em></div><b class="num">3,120</b></div>
+          <div class="acct"><span class="ic">💵</span><div>Cash<em>Wallet</em></div><b class="num">730</b></div>
+          <div class="acct"><span class="ic">🏦</span><div>Bank<em>Savings account</em></div><b class="num">26,400</b></div>
+          <button class="link">+ Add account</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

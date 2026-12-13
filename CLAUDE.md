@@ -5,7 +5,8 @@ Final Assessment project for an Internet Programming course. Sector: Finance and
 ## What it is
 A web app that helps students and beginner budgeters manage limited or irregular income. Users can:
 - record income and expenses
-- categorize transactions
+- keep money in several accounts (M-Pesa, Cash, Bank...) and transfer between them (transfers never count as spending)
+- categorize transactions, with their own editable categories and one level of sub-categories
 - set monthly spending limits (budgets) per category
 - create savings goals
 - view a dashboard with spending by category, expenses vs. budget, and monthly totals
@@ -45,7 +46,14 @@ The full guide is not in the repo. What it means for the build:
 - **The UI must be outstanding.** Aim for polished, modern, distinctive design: strong typography, a consistent color system, good spacing, smooth micro-interactions, and a dashboard that looks great in a demo. No generic default look. Keep it in plain CSS and JS, no frameworks.
 - **Slides at the end are made with Gamma** (via the Gamma connector, if the session has it) and must match the app's quality. Cover the 5–6 required slides with real app screenshots, and use the app's colors and fonts so the deck matches. The guide asks for a *Microsoft PowerPoint* presentation, so export the deck from Gamma as `.pptx` for submission.
 
+## Design direction (chosen 2026-12-13)
+Jacaranda palette on a fintech-dashboard layout (from a reference the student supplied). Mockup: `docs/design/dashboard-mockup.html` (+ `.png`). Build the real CSS from it.
+- **Colors:** canvas `#F1EEF6`, tiles `#FFFFFF`, plum `#261A3B` (text, dark data), jacaranda `#6A4BC4` (accent, buttons), lilac `#CFC3EE` (light data), mist `#E8E2F3` (tracks, dividers), muted `#74698A`, rose `#C2335B` (over budget only), leaf `#2F8F5B` (money in only).
+- **Type:** Instrument Serif for page titles and the savings number; Hanken Grotesk (300 for big KPI numbers, 400–600 elsewhere) for everything else; tabular numbers for money.
+- **Layout:** left sidebar nav (becomes a scrolling top tab row on phones); KPI tile row; cash-flow chart (money in up, money out down, current month emphasized) as the centerpiece; spending-vs-budget bars; transactions table; pill-shaped savings card with a progress ring.
+
 ## Status
 - 2026-12-06: project context set up.
 - 2026-12-13: database schema written (`database/spendwise.sql`).
 - 2026-12-13: PDO connection (`includes/db.php`) works in the student's XAMPP on Windows (project cloned to `C:\xampp\htdocs\SpendWise`, schema imported via phpMyAdmin). No pages yet.
+- 2026-12-13: added accounts + transfers to the schema; design direction chosen. The student's XAMPP still has the older schema: re-import `database/spendwise.sql` (it drops and recreates the database).
