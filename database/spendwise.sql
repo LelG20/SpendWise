@@ -30,8 +30,11 @@ CREATE TABLE users (
 -- "type" says whether the category is for money coming in or
 -- going out, so a transaction's type comes from its category.
 --
--- user_id:   NULL = a default category every user sees (filled in
---            below); a number = a category that user created.
+-- user_id:   the user who owns this category. Every user gets
+--            their own copy of the default categories when they
+--            sign up (list in includes/default_categories.php),
+--            so they can rename, re-icon or delete any of them
+--            without affecting anyone else.
 -- parent_id: NULL = a main category (e.g. Food); a number = a
 --            sub-category of that category (e.g. Food > Groceries).
 --            Rules checked in PHP: only one level deep, and a
@@ -39,7 +42,7 @@ CREATE TABLE users (
 -- -------------------------------------------------------------
 CREATE TABLE categories (
     id        INT AUTO_INCREMENT PRIMARY KEY,
-    user_id   INT NULL,
+    user_id   INT NOT NULL,
     parent_id INT NULL,
     name      VARCHAR(50) NOT NULL,
     type      ENUM('income', 'expense') NOT NULL,
@@ -103,29 +106,3 @@ CREATE TABLE savings_goals (
     created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
-
--- -------------------------------------------------------------
--- Default categories every user can pick from (user_id is NULL).
--- Main categories first, so their ids (1-12) are known below.
--- -------------------------------------------------------------
-INSERT INTO categories (name, type, icon) VALUES
-    ('Allowance',      'income',  '💵'),
-    ('Part-time Job',  'income',  '💼'),
-    ('Scholarship',    'income',  '🎓'),
-    ('Other Income',   'income',  '➕'),
-    ('Food',           'expense', '🍔'),
-    ('Rent',           'expense', '🏠'),
-    ('Transport',      'expense', '🚌'),
-    ('School Supplies','expense', '📚'),
-    ('Airtime & Data', 'expense', '📱'),
-    ('Entertainment',  'expense', '🎬'),
-    ('Health',         'expense', '💊'),
-    ('Other Expense',  'expense', '🧾');
-
--- A few default sub-categories to show how they work.
--- parent_id 5 = Food, 7 = Transport.
-INSERT INTO categories (parent_id, name, type, icon) VALUES
-    (5, 'Groceries',   'expense', '🛒'),
-    (5, 'Eating Out',  'expense', '🍕'),
-    (7, 'Matatu',      'expense', '🚐'),
-    (7, 'Boda Boda',   'expense', '🏍️');
