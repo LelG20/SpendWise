@@ -47,4 +47,5 @@ The full guide is not in the repo. What it means for the build:
 
 ## Status
 - 2026-12-06: project context set up.
-- 2026-12-13: database schema written (`database/spendwise.sql`). No PHP or pages yet.
+- 2026-12-13: database schema written (`database/spendwise.sql`).
+- 2026-12-13: PDO connection (`includes/db.php`) works in the student's XAMPP on Windows (project cloned to `C:\xampp\htdocs\SpendWise`, schema imported via phpMyAdmin). No pages yet.
