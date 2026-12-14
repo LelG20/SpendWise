@@ -72,7 +72,7 @@ document.querySelectorAll('form[data-validate]').forEach(function (form) {
 
     // The fields to check: everything the user fills in, inside a .field box.
     function fields() {
-        return form.querySelectorAll('.field input, .field select, .field textarea');
+        return form.querySelectorAll('.field input:not([type="hidden"]):not([type="radio"]), .field select, .field textarea');
     }
 
     // On submit: check all fields; stop and focus the first problem.

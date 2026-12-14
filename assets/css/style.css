@@ -402,3 +402,47 @@ td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middl
 .acct-balance { font-weight: 300; font-size: 28px; line-height: 1.1; }
 .acct-balance small { font-size: 13px; font-weight: 500; color: var(--muted); }
 .acct-card .row-actions { justify-content: flex-start; margin: -6px 0 -8px -8px; }
+
+/* Categories page */
+.cat-list, .cat-subs { list-style: none; margin: 0; padding: 0; }
+.cat-list > li + li { border-top: 1px solid var(--mist); }
+.cat-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.cat-name { font-weight: 500; }
+.cat-count { font-size: 13px; }
+.cat-row .row-actions { margin-left: auto; }
+.cat-subs { margin: -4px 0 8px 52px; border-left: 2px solid var(--mist); padding-left: 14px; }  /* indented under the parent */
+.cat-subs .cat-name { font-weight: 400; }
+.icon-circle.small { width: 30px; height: 30px; font-size: 14px; }
+
+.field .label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+.icon-input { font-size: 20px; max-width: 90px; text-align: center; }
+
+/* Emoji buttons under the Icon box. */
+.icon-picker { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.icon-picker button {
+    width: 36px; height: 36px;
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    background: var(--canvas);
+    font-size: 17px;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.15s;
+}
+.icon-picker button:hover { transform: scale(1.12); }
+.icon-picker button.is-chosen { border-color: var(--bloom); background: var(--mist); }
+
+/* Two-option switch made from radio buttons (Spending / Income).
+   The real radio inputs are hidden; their <label>s are the buttons. */
+.segmented { position: relative; display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: var(--mist); }
+.segmented[hidden] { display: none; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented label {
+    margin: 0;
+    padding: 8px 18px;
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+.segmented input:checked + label { background: var(--tile); color: var(--plum); box-shadow: 0 1px 3px rgba(38, 26, 59, 0.15); }
+.segmented input:focus-visible + label { outline: 3px solid var(--bloom); outline-offset: 2px; }
