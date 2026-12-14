@@ -307,6 +307,8 @@ a { color: var(--bloom); font-weight: 600; }
     font: inherit;
     font-size: 14px;
     color: var(--muted);
+    font-weight: 500;
+    text-decoration: none;   /* also used on <a> links */
     white-space: nowrap;
     cursor: pointer;
 }
@@ -367,3 +369,36 @@ td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middl
 .flash.is-hiding { opacity: 0; transform: translateY(8px); }
 @keyframes flash-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+
+
+/* ---------- 9. Page parts ---------- */
+
+/* A column of tiles with space between them. */
+.stack { display: grid; gap: 16px; align-content: start; }
+.split > div:first-child { display: grid; gap: 16px; align-content: start; }
+
+.form-lead { font-size: 14px; margin: -6px 0 16px; }
+
+/* Big light number with a small unit, as in the KPI tiles of the design. */
+.kpi-num { font-weight: 300; font-size: 38px; letter-spacing: -0.5px; line-height: 1.1; }
+.kpi-num small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+
+/* Round emoji badge. */
+.icon-circle {
+    flex: none;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--canvas);
+    font-size: 18px;
+}
+
+/* Accounts page: one card per account. */
+.acct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.acct-card { display: flex; flex-direction: column; gap: 14px; }
+.acct-top { display: flex; align-items: center; gap: 12px; }
+.acct-top h2 { font-size: 16px; margin: 0; }
+.acct-top p { font-size: 13px; }
+.acct-balance { font-weight: 300; font-size: 28px; line-height: 1.1; }
+.acct-balance small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.acct-card .row-actions { justify-content: flex-start; margin: -6px 0 -8px -8px; }

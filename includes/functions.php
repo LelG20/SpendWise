@@ -84,3 +84,38 @@ function take_flash()
     unset($_SESSION['flash']);
     return $message;
 }
+
+// ---------- Checking form input ----------
+
+// Turns typed text like "1,240.50" into a number, or returns null if it
+// is not a valid amount (must be above 0, at most 2 decimal places).
+function parse_amount($text)
+{
+    $text = str_replace(',', '', trim((string) $text));   // allow "1,240"
+    if (!preg_match('/^\d{1,8}(\.\d{1,2})?$/', $text)) {   // up to 99,999,999.99
+        return null;
+    }
+    $amount = (float) $text;
+    return $amount > 0 ? $amount : null;
+}
+
+// True if the text is a real date written as YYYY-MM-DD (what <input type="date"> sends).
+function valid_date($text)
+{
+    $date = DateTime::createFromFormat('Y-m-d', (string) $text);
+    // Formatting it back must give the same text, so "2026-02-31" is rejected.
+    return $date !== false && $date->format('Y-m-d') === $text;
+}
+
+// The message box under a form field, filled with the PHP error if there is one.
+// $id is the input's id; JavaScript reuses the same box for its own messages.
+function field_error($errors, $key, $id)
+{
+    return '<p class="error" id="' . e($id) . '-error">' . e($errors[$key] ?? '') . '</p>';
+}
+
+// Marks an input as invalid (rose border) when PHP found a problem with it.
+function invalid_attr($errors, $key)
+{
+    return isset($errors[$key]) ? 'aria-invalid="true"' : '';
+}
