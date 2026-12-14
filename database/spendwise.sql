@@ -8,6 +8,9 @@
 DROP DATABASE IF EXISTS spendwise;
 CREATE DATABASE spendwise CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE spendwise;
+-- Read this file as UTF-8, so the emoji icons are stored correctly
+-- whichever tool imports it (phpMyAdmin or the mysql command line).
+SET NAMES utf8mb4;
 
 -- -------------------------------------------------------------
 -- users: one row per person who signs up.
@@ -154,3 +157,146 @@ CREATE TABLE savings_goals (
     created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- =============================================================
+-- SAMPLE DATA (synthetic, made up for the demo; no real people)
+--
+-- Log in with:  demo@spendwise.test  /  demo1234
+--
+-- Dates are worked out from today's date (CURDATE()), so the demo
+-- always shows the current month plus the five before it. In the
+-- current month, LEAST(..., CURDATE()) stops any date from landing
+-- in the future.
+-- =============================================================
+
+-- The password hash was made with PHP: password_hash('demo1234', PASSWORD_DEFAULT)
+INSERT INTO users (full_name, email, password_hash)
+VALUES ('Amani Wekesa', 'demo@spendwise.test', '$2y$10$ErEohQxU1FhS13QEGX7wguQEpUYvbt5SG.24oN856t76LBxM3xrKC');
+SET @u = LAST_INSERT_ID();
+
+-- First day of this month, and of each of the five months before it.
+SET @m0 = DATE_FORMAT(CURDATE(), '%Y-%m-01');
+SET @m1 = @m0 - INTERVAL 1 MONTH;
+SET @m2 = @m0 - INTERVAL 2 MONTH;
+SET @m3 = @m0 - INTERVAL 3 MONTH;
+SET @m4 = @m0 - INTERVAL 4 MONTH;
+SET @m5 = @m0 - INTERVAL 5 MONTH;
+
+-- ---------- Categories (the same defaults sign-up creates) ----------
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Allowance', 'income', '💵');       SET @allowance = LAST_INSERT_ID();
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Part-time Job', 'income', '💼');   SET @job = LAST_INSERT_ID();
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Scholarship', 'income', '🎓');     SET @scholarship = LAST_INSERT_ID();
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Other Income', 'income', '➕');
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Food', 'expense', '🍔');           SET @food = LAST_INSERT_ID();
+INSERT INTO categories (user_id, parent_id, name, type, icon) VALUES (@u, @food, 'Groceries', 'expense', '🛒');   SET @groceries = LAST_INSERT_ID();
+INSERT INTO categories (user_id, parent_id, name, type, icon) VALUES (@u, @food, 'Eating Out', 'expense', '🍕');  SET @eatingout = LAST_INSERT_ID();
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Rent', 'expense', '🏠');           SET @rent = LAST_INSERT_ID();
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Transport', 'expense', '🚌');      SET @transport = LAST_INSERT_ID();
+INSERT INTO categories (user_id, parent_id, name, type, icon) VALUES (@u, @transport, 'Matatu', 'expense', '🚐');     SET @matatu = LAST_INSERT_ID();
+INSERT INTO categories (user_id, parent_id, name, type, icon) VALUES (@u, @transport, 'Boda Boda', 'expense', '🏍️'); SET @boda = LAST_INSERT_ID();
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'School Supplies', 'expense', '📚'); SET @supplies = LAST_INSERT_ID();
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Airtime & Data', 'expense', '📱');  SET @data = LAST_INSERT_ID();
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Entertainment', 'expense', '🎬');   SET @fun = LAST_INSERT_ID();
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Health', 'expense', '💊');          SET @health = LAST_INSERT_ID();
+INSERT INTO categories (user_id, name, type, icon) VALUES (@u, 'Other Expense', 'expense', '🧾');
+
+-- ---------- Accounts ----------
+INSERT INTO accounts (user_id, name, type, icon, opening_balance) VALUES (@u, 'M-Pesa', 'mobile_money', '📱', 1200);  SET @mpesa = LAST_INSERT_ID();
+INSERT INTO accounts (user_id, name, type, icon, opening_balance) VALUES (@u, 'Cash', 'cash', '💵', 300);             SET @cash = LAST_INSERT_ID();
+INSERT INTO accounts (user_id, name, type, icon, opening_balance) VALUES (@u, 'Bank', 'bank', '🏦', 15000);           SET @bank = LAST_INSERT_ID();
+
+-- ---------- Transactions ----------
+-- Columns: user, category, account, amount, description, date
+INSERT INTO transactions (user_id, category_id, account_id, amount, description, transaction_date) VALUES
+-- five months ago
+(@u, @allowance, @mpesa, 8000, 'Monthly allowance',  @m5),
+(@u, @rent,      @mpesa, 4500, 'Hostel rent',        @m5 + INTERVAL 1 DAY),
+(@u, @groceries, @mpesa, 1650, 'Weekly shop',        @m5 + INTERVAL 4 DAY),
+(@u, @matatu,    @cash,   800, 'Fare for the month', @m5 + INTERVAL 6 DAY),
+(@u, @data,      @mpesa,  500, 'Data bundle',        @m5 + INTERVAL 7 DAY),
+(@u, @job,       @mpesa, 3000, 'Tutoring',           @m5 + INTERVAL 14 DAY),
+(@u, @eatingout, @cash,   450, 'Lunch with friends', @m5 + INTERVAL 16 DAY),
+(@u, @groceries, @mpesa, 1400, 'Weekly shop',        @m5 + INTERVAL 18 DAY),
+(@u, @supplies,  @mpesa, 1200, 'Textbook',           @m5 + INTERVAL 20 DAY),
+-- four months ago
+(@u, @allowance, @mpesa, 8000, 'Monthly allowance',  @m4),
+(@u, @rent,      @mpesa, 4500, 'Hostel rent',        @m4 + INTERVAL 1 DAY),
+(@u, @groceries, @mpesa, 1800, 'Weekly shop',        @m4 + INTERVAL 3 DAY),
+(@u, @matatu,    @cash,   900, 'Fare for the month', @m4 + INTERVAL 5 DAY),
+(@u, @data,      @mpesa,  500, 'Data bundle',        @m4 + INTERVAL 6 DAY),
+(@u, @fun,       @mpesa,  700, 'Movie night',        @m4 + INTERVAL 12 DAY),
+(@u, @job,       @mpesa, 3500, 'Tutoring',           @m4 + INTERVAL 14 DAY),
+(@u, @groceries, @mpesa, 1550, 'Weekly shop',        @m4 + INTERVAL 17 DAY),
+(@u, @health,    @mpesa,  650, 'Pharmacy',           @m4 + INTERVAL 22 DAY),
+(@u, @eatingout, @cash,   600, 'Weekend chips',      @m4 + INTERVAL 25 DAY),
+-- three months ago (scholarship month)
+(@u, @allowance,   @mpesa,  8000, 'Monthly allowance',   @m3),
+(@u, @scholarship, @bank,  10000, 'Bursary',             @m3 + INTERVAL 2 DAY),
+(@u, @rent,        @mpesa,  4500, 'Hostel rent',         @m3 + INTERVAL 1 DAY),
+(@u, @supplies,    @bank,   2800, 'Lab coat and books',  @m3 + INTERVAL 4 DAY),
+(@u, @groceries,   @mpesa,  1900, 'Weekly shop',         @m3 + INTERVAL 5 DAY),
+(@u, @matatu,      @cash,    850, 'Fare for the month',  @m3 + INTERVAL 6 DAY),
+(@u, @data,        @mpesa,   500, 'Data bundle',         @m3 + INTERVAL 7 DAY),
+(@u, @job,         @mpesa,  3000, 'Tutoring',            @m3 + INTERVAL 14 DAY),
+(@u, @eatingout,   @cash,    500, 'Lunch with friends',  @m3 + INTERVAL 18 DAY),
+(@u, @groceries,   @mpesa,  1500, 'Weekly shop',         @m3 + INTERVAL 20 DAY),
+-- two months ago
+(@u, @allowance, @mpesa, 8000, 'Monthly allowance',  @m2),
+(@u, @rent,      @mpesa, 4500, 'Hostel rent',        @m2 + INTERVAL 1 DAY),
+(@u, @groceries, @mpesa, 1700, 'Weekly shop',        @m2 + INTERVAL 3 DAY),
+(@u, @matatu,    @cash,   950, 'Fare for the month', @m2 + INTERVAL 5 DAY),
+(@u, @boda,      @cash,   300, 'Late from the library', @m2 + INTERVAL 9 DAY),
+(@u, @data,      @mpesa,  500, 'Data bundle',        @m2 + INTERVAL 6 DAY),
+(@u, @fun,       @mpesa, 1200, 'Concert ticket',     @m2 + INTERVAL 13 DAY),
+(@u, @job,       @mpesa, 4000, 'Tutoring',           @m2 + INTERVAL 14 DAY),
+(@u, @groceries, @mpesa, 1600, 'Weekly shop',        @m2 + INTERVAL 18 DAY),
+(@u, @eatingout, @cash,   700, 'Birthday dinner',    @m2 + INTERVAL 23 DAY),
+-- last month
+(@u, @allowance, @mpesa, 8000, 'Monthly allowance',  @m1),
+(@u, @rent,      @mpesa, 4500, 'Hostel rent',        @m1 + INTERVAL 1 DAY),
+(@u, @groceries, @mpesa, 1750, 'Weekly shop',        @m1 + INTERVAL 3 DAY),
+(@u, @matatu,    @cash,   900, 'Fare for the month', @m1 + INTERVAL 5 DAY),
+(@u, @data,      @mpesa,  500, 'Data bundle',        @m1 + INTERVAL 6 DAY),
+(@u, @job,       @mpesa, 3500, 'Tutoring',           @m1 + INTERVAL 14 DAY),
+(@u, @supplies,  @mpesa,  450, 'Printing and pens',  @m1 + INTERVAL 15 DAY),
+(@u, @groceries, @mpesa, 1450, 'Weekly shop',        @m1 + INTERVAL 17 DAY),
+(@u, @fun,       @mpesa,  500, 'Streaming plan',     @m1 + INTERVAL 20 DAY),
+(@u, @eatingout, @cash,   550, 'Lunch with friends', @m1 + INTERVAL 24 DAY),
+-- this month (never later than today)
+(@u, @allowance, @mpesa, 8000, 'Monthly allowance',  @m0),
+(@u, @rent,      @mpesa, 4500, 'Hostel rent',        LEAST(@m0 + INTERVAL 1 DAY, CURDATE())),
+(@u, @groceries, @mpesa, 1240, 'Weekly shop',        LEAST(@m0 + INTERVAL 3 DAY, CURDATE())),
+(@u, @matatu,    @cash,   160, 'Town and back',      LEAST(@m0 + INTERVAL 4 DAY, CURDATE())),
+(@u, @data,      @mpesa,  250, 'Data bundle',        LEAST(@m0 + INTERVAL 5 DAY, CURDATE())),
+(@u, @matatu,    @cash,   900, 'Fare for the month', LEAST(@m0 + INTERVAL 6 DAY, CURDATE())),
+(@u, @eatingout, @cash,   380, 'Lunch at the cafeteria', LEAST(@m0 + INTERVAL 8 DAY, CURDATE())),
+(@u, @job,       @mpesa, 3000, 'Tutoring',           LEAST(@m0 + INTERVAL 9 DAY, CURDATE())),
+(@u, @boda,      @cash,   250, 'Late from the library', LEAST(@m0 + INTERVAL 10 DAY, CURDATE())),
+(@u, @groceries, @mpesa, 1100, 'Weekly shop',        LEAST(@m0 + INTERVAL 11 DAY, CURDATE())),
+(@u, @fun,       @mpesa,  600, 'Movie night',        LEAST(@m0 + INTERVAL 12 DAY, CURDATE()));
+
+-- ---------- Transfers (moving money, not spending) ----------
+-- Each month some M-Pesa is withdrawn as cash for fares and food.
+INSERT INTO transfers (user_id, from_account_id, to_account_id, amount, note, transfer_date) VALUES
+(@u, @mpesa, @cash, 2000, 'Withdrawal at agent',   @m5 + INTERVAL 2 DAY),
+(@u, @mpesa, @cash, 2000, 'Withdrawal at agent',   @m4 + INTERVAL 2 DAY),
+(@u, @mpesa, @cash, 2000, 'Withdrawal at agent',   @m3 + INTERVAL 2 DAY),
+(@u, @mpesa, @cash, 2000, 'Withdrawal at agent',   @m2 + INTERVAL 2 DAY),
+(@u, @mpesa, @cash, 2000, 'Withdrawal at agent',   @m1 + INTERVAL 2 DAY),
+(@u, @mpesa, @bank, 2000, 'Saving for the laptop', @m1 + INTERVAL 15 DAY),
+(@u, @mpesa, @cash, 1000, 'Withdrawal at agent',   LEAST(@m0 + INTERVAL 2 DAY, CURDATE()));
+
+-- ---------- Budgets (monthly limits) ----------
+INSERT INTO budgets (user_id, category_id, monthly_limit) VALUES
+(@u, @food,      4000),
+(@u, @transport, 1200),
+(@u, @rent,      4500),
+(@u, @supplies,  1500),
+(@u, @fun,       1000),
+(@u, @data,       600);
+
+-- ---------- Savings goals ----------
+INSERT INTO savings_goals (user_id, name, target_amount, saved_amount, target_date) VALUES
+(@u, 'Laptop fund',          60000, 23500, CURDATE() + INTERVAL 8 MONTH),
+(@u, 'Emergency fund',       10000,  3200, NULL),
+(@u, 'Bus fare home (holidays)', 2500, 2500, NULL);
