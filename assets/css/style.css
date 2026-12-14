@@ -114,6 +114,16 @@ a { color: var(--bloom); font-weight: 600; }
 .field .error { margin-top: 6px; font-size: 13px; font-weight: 500; color: var(--rose); }
 .field .error:empty { display: none; }
 
+/* A problem with the whole form (not one field), e.g. a database error. */
+.form-error {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: #FBE3EA;
+    color: var(--rose);
+    font-weight: 500;
+}
+
 /* A field with a problem gets a rose border. */
 .field input[aria-invalid="true"] { border-color: var(--rose); }
 .field input[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px #FBE3EA; }

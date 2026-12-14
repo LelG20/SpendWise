@@ -57,3 +57,4 @@ Jacaranda palette on a fintech-dashboard layout (from a reference the student su
 - 2026-12-13: database schema written (`database/spendwise.sql`).
 - 2026-12-13: PDO connection (`includes/db.php`) works in the student's XAMPP on Windows (project cloned to `C:\xampp\htdocs\SpendWise`, schema imported via phpMyAdmin). No pages yet.
 - 2026-12-13: added accounts + transfers to the schema; design direction chosen. The student's XAMPP still has the older schema: re-import `database/spendwise.sql` (it drops and recreates the database).
+- 2026-12-14: sign-up works end to end (`register.php` + `assets/js/register.js`): server-side validation, password hashing, default categories + Cash account in one DB transaction, session login. `dashboard.php` is a placeholder; `login.php` does not exist yet.
