@@ -200,3 +200,170 @@ a { color: var(--bloom); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
+
+/* ---------- 6. App layout (logged-in pages) ----------
+   A sidebar on the left and the page on the right.
+   On phones the sidebar becomes a scrolling row of tabs at the top. */
+.app {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);   /* minmax(0,…) stops wide tables stretching the page */
+    min-height: 100vh;
+}
+
+.side {
+    position: sticky;            /* the sidebar stays put while the page scrolls */
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 28px 18px;
+    background: #F7F5FA;
+    border-right: 1px solid var(--mist);
+}
+.side .logo { color: var(--plum); text-decoration: none; padding-left: 10px; font-weight: 400; }
+.side .logo span { color: var(--bloom); }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav a {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--plum);
+    font-weight: 400;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+.nav a:hover { background: var(--mist); }
+.nav a.on    { background: var(--plum); color: #fff; }   /* the current page */
+
+.me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 0 6px; font-size: 14px; }
+.me form { margin-left: auto; }
+.me-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar {
+    flex: none;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--bloom);
+    color: #fff;
+    font-weight: 600;
+}
+
+.main { padding: 28px 32px 48px; }
+
+/* Page title row: big serif title, actions on the right. */
+.page-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 22px; }
+.page-head h1 { font-family: var(--font-display); font-weight: 400; font-size: 40px; line-height: 1.1; margin-right: auto; }
+
+@media (max-width: 760px) {
+    /* auto 1fr: the top bar takes only the height it needs; the page gets the rest. */
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .side {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        overflow-x: auto;        /* swipe sideways through the links */
+        border-right: 0;
+        border-bottom: 1px solid var(--mist);
+    }
+    .side .logo { font-size: 26px; padding: 0; flex: none; }
+    .nav { flex-direction: row; }
+    .nav a { white-space: nowrap; padding: 8px 10px; font-size: 14px; }
+    .me { margin: 0; flex: none; padding: 0; }
+    .me .avatar, .me-name { display: none; }
+    .main { padding: 20px 16px 40px; }
+    .page-head h1 { font-size: 32px; width: 100%; }
+}
+
+
+/* ---------- 7. Shared components ---------- */
+
+/* Tiles: the white panels everything sits on. */
+.tile { background: var(--tile); border-radius: var(--radius-sm); padding: 18px 20px; }
+.tile-title { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 12px; }
+.tile h2 { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
+
+/* Two-column page: main content + a form panel on the right. */
+.split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .split { grid-template-columns: minmax(0, 1fr); } }
+
+/* More button styles */
+.btn-small { padding: 8px 16px; font-size: 14px; }
+.btn-secondary { background: var(--mist); color: var(--plum); }
+.btn-secondary:hover { background: var(--lilac); }
+.btn.is-busy { opacity: 0.7; cursor: progress; }
+.btn-ghost {
+    border: 0;
+    background: none;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.btn-ghost:hover { background: var(--mist); color: var(--plum); }
+.btn-ghost.danger:hover { background: #FBE3EA; color: var(--rose); }
+
+/* Selects and text areas look like the inputs. */
+.field select, .field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    color: var(--plum);
+    background: var(--tile);
+    border: 1.5px solid var(--lilac);
+    border-radius: var(--radius-sm);
+}
+.field select:focus, .field textarea:focus { outline: none; border-color: var(--bloom); box-shadow: 0 0 0 4px var(--mist); }
+.field select[aria-invalid="true"] { border-color: var(--rose); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.form-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }   /* wide tables scroll sideways on phones */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); padding: 0 8px 10px; white-space: nowrap; }
+td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middle; }
+.right { text-align: right; }
+.row-actions { display: flex; gap: 2px; justify-content: flex-end; }
+.row-actions form { display: inline; }
+
+/* Small rounded label, e.g. an account name in the table. */
+.chip { display: inline-block; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--canvas); font-size: 12px; white-space: nowrap; }
+
+.muted  { color: var(--muted); }
+.in     { color: var(--leaf); font-weight: 600; }   /* money in */
+.over   { color: var(--rose); font-weight: 600; }   /* over budget */
+
+/* Shown when a list has nothing in it yet. */
+.empty { padding: 28px 8px; text-align: center; color: var(--muted); }
+.empty strong { display: block; color: var(--plum); font-size: 16px; margin-bottom: 4px; }
+
+
+/* ---------- 8. Flash message ---------- */
+.flash {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 10;
+    padding: 14px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--plum);
+    color: #fff;
+    font-weight: 500;
+    box-shadow: 0 18px 40px -18px rgba(38, 26, 59, 0.6);
+    animation: flash-in 0.3s ease-out;
+    transition: opacity 0.4s, transform 0.4s;
+}
+.flash.is-hiding { opacity: 0; transform: translateY(8px); }
+@keyframes flash-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
