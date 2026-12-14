@@ -78,3 +78,31 @@ function get_budget_progress($db, $userId, $month)
     $stmt->execute([$userId, $month, $userId]);
     return $stmt->fetchAll();
 }
+
+// Money in and out for each month from $fromMonth to $toMonth ('2026-07' to '2026-12').
+// Returns ['2026-07' => ['income' => 0, 'expense' => 0, 'income_count' => 0, 'expense_count' => 0], ...]
+// with every month present, even months with nothing recorded.
+// Transfers are not included: moving money between accounts isn't income or spending.
+function get_monthly_totals($db, $userId, $fromMonth, $toMonth)
+{
+    $totals = [];
+    for ($m = $fromMonth; $m <= $toMonth; $m = shift_month($m, 1)) {   // 'YYYY-MM' strings compare in date order
+        $totals[$m] = ['income' => 0, 'expense' => 0, 'income_count' => 0, 'expense_count' => 0];
+    }
+
+    $stmt = $db->prepare("
+        SELECT DATE_FORMAT(t.transaction_date, '%Y-%m') AS month, c.type,
+               SUM(t.amount) AS total, COUNT(*) AS how_many
+        FROM transactions t
+        JOIN categories c ON c.id = t.category_id
+        WHERE t.user_id = ?
+          AND t.transaction_date >= ?   -- first day of the first month
+          AND t.transaction_date < ?    -- first day of the month after the last one
+        GROUP BY month, c.type");
+    $stmt->execute([$userId, $fromMonth . '-01', shift_month($toMonth, 1) . '-01']);
+    foreach ($stmt->fetchAll() as $row) {
+        $totals[$row['month']][$row['type']] = (float) $row['total'];
+        $totals[$row['month']][$row['type'] . '_count'] = (int) $row['how_many'];
+    }
+    return $totals;
+}

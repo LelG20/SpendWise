@@ -73,6 +73,7 @@ a { color: var(--bloom); font-weight: 600; }
     background: var(--bloom);
     cursor: pointer;
     transition: background 0.2s, transform 0.1s;
+    text-decoration: none;   /* for links styled as buttons */
 }
 .btn:hover  { background: var(--bloom-dark); }
 .btn:active { transform: scale(0.98); }  /* a small "press" when clicked */
@@ -513,4 +514,95 @@ td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middl
 @media (max-width: 480px) {
     .goal-card { gap: 14px; }
     .goal-card .ring { width: 64px; height: 64px; }
+}
+
+/* ---------- Dashboard ---------- */
+/* Month switcher next to the title */
+.month-pill { display: flex; align-items: center; border: 1px solid var(--lilac); background: var(--tile); border-radius: var(--radius-pill); font-size: 14px; }
+.month-pill span { padding: 0 6px; min-width: 116px; text-align: center; font-weight: 500; }
+.month-pill a { padding: 7px 14px 9px; font-size: 20px; line-height: 1; color: var(--plum); text-decoration: none; border-radius: var(--radius-pill); }
+.month-pill a:hover { background: var(--mist); }
+
+/* KPI tiles */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.kpi-note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+.thin-bar { height: 6px; border-radius: 3px; background: var(--mist); overflow: hidden; margin-top: 12px; }
+.thin-bar span { display: block; height: 100%; background: var(--plum); transition: width 0.6s ease; }
+.thin-bar.is-over span { background: var(--rose); }
+
+/* Rows of tiles */
+.dash-row { display: grid; gap: 14px; margin-bottom: 14px; }
+.dash-row-a { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.dash-row-b { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
+.tile-head { display: flex; align-items: baseline; justify-content: space-between; }
+.tile-head .btn-ghost { font-size: 13px; margin-top: -6px; }
+
+/* Small colour keys */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: -4px 0 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.key-plum  { background: var(--plum); }
+.key-lilac { background: var(--lilac); }
+.key-rose  { background: var(--rose); }
+
+/* Cash-flow chart (SVG) */
+.chart { display: block; width: 100%; height: auto; }
+.chart text { font-family: var(--font-body); font-size: 12px; fill: var(--muted); }
+.chart .grid { stroke: var(--mist); }
+.chart .zero { stroke: var(--plum); }
+.chart .hit { fill: transparent; }   /* an invisible box so the whole column is clickable */
+.chart .bar-in  { fill: #9C8BC9; transition: fill 0.2s; }   /* past months: softer */
+.chart .bar-out { fill: #E4DCF6; transition: fill 0.2s; }
+.chart-month:hover .bar-in  { fill: #7E69C0; }
+.chart-month:hover .bar-out { fill: #D3C7F0; }
+.chart-month.is-chosen .bar-in  { fill: var(--plum); }      /* the chosen month: full colour */
+.chart-month.is-chosen .bar-out { fill: #A996E6; }
+.chart-month.is-chosen .month-name, .chart .bar-label { fill: var(--plum); font-weight: 600; }
+.chart-month:focus-visible { outline: none; }
+.chart-month:focus-visible .hit { stroke: var(--bloom); stroke-width: 2; }
+
+/* Spending vs budget */
+.bud-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.bud { display: grid; grid-template-columns: 130px minmax(0, 1fr) 52px; align-items: center; gap: 10px; margin: 10px 0; font-size: 14px; }
+.bud-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { position: relative; height: 12px; }
+.track i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 2px; }
+.track .limit { background: var(--lilac); }
+.track .spent { background: var(--plum); }
+.track .overrun { background: var(--rose); border-radius: 0 2px 2px 0; }
+.bud .pct { text-align: right; color: var(--muted); }
+.bud .pct.over { color: var(--rose); }
+
+/* Savings pill */
+.goal-pill {
+    display: flex; align-items: center; gap: 16px; padding: 12px 26px 12px 12px;
+    background: var(--tile); border-radius: 999px; color: var(--plum); text-decoration: none;
+    box-shadow: 0 18px 40px -18px rgba(38, 26, 59, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.goal-pill:hover { transform: translateY(-2px); box-shadow: 0 22px 44px -18px rgba(38, 26, 59, 0.45); }
+.goal-pill-name { display: block; font-size: 13px; color: var(--muted); }
+.goal-pill-num { display: block; font-family: var(--font-display); font-size: 30px; line-height: 1.1; }
+.goal-pill-num small { font-family: var(--font-body); font-size: 13px; color: var(--muted); }
+
+/* Accounts list */
+.acct-list { list-style: none; margin: 0; padding: 0; }
+.acct-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--mist); }
+.acct-list-name { flex: 1; min-width: 0; font-size: 15px; }
+.acct-list-name small { display: block; font-size: 12px; color: var(--muted); }
+.text-link { display: inline-block; margin-top: 12px; font-weight: 600; font-size: 14px; color: var(--bloom); text-decoration: none; }
+.text-link:hover { text-decoration: underline; }
+
+@media (max-width: 1100px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dash-row-a, .dash-row-b { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+    .kpis .kpi-num { font-size: 28px; }
+    .bud { grid-template-columns: 100px minmax(0, 1fr) 44px; font-size: 13px; }
+    .hide-sm { display: none; }
+    .chart text { font-size: 20px; }   /* the SVG shrinks on phones, so its text is drawn bigger */
+}
+@media (prefers-reduced-motion: reduce) {
+    .goal-pill, .thin-bar span, .bar span, .ring-fill { transition: none; }
+    .goal-pill:hover { transform: none; }
 }

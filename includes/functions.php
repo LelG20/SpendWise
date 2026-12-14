@@ -158,3 +158,23 @@ function progress_ring($percent, $size = 88)
          . '<text x="44" y="49" text-anchor="middle">' . floor($percent) . '%</text>'
          . '</svg>';
 }
+
+// Short money for chart labels: 950 -> "950", 13650 -> "13.7k", 20000 -> "20k".
+function short_money($amount)
+{
+    if ($amount < 1000) {
+        return (string) round($amount);
+    }
+    return rtrim(rtrim(number_format($amount / 1000, 1), '0'), '.') . 'k';
+}
+
+// A round number just above $value, for the top of a chart's scale:
+// 18000 -> 20000, 4500 -> 5000, 730 -> 800.
+function nice_max($value)
+{
+    if ($value <= 0) {
+        return 1000;
+    }
+    $step = pow(10, floor(log10($value)));   // 10000 for 18000
+    return ceil($value / $step) * $step;
+}
