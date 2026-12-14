@@ -41,7 +41,7 @@ The full guide is not in the repo. What it means for the build:
 
 ## Working agreement (set by the student)
 - **Simple, well-commented code.** Readability wins over cleverness every time.
-- **Pace to the student's understanding.** Build one small piece at a time and explain it. Check the student follows before moving on. Don't dump whole features at once.
+- **Build without check-in questions** (changed 2026-12-14 at the student's request). Keep building feature by feature; explain briefly what was built. Defense practice comes later, as a separate session.
 - **Small commits.** Commit after each meaningful step, with a clear message.
 - **The UI must be outstanding.** Aim for polished, modern, distinctive design: strong typography, a consistent color system, good spacing, smooth micro-interactions, and a dashboard that looks great in a demo. No generic default look. Keep it in plain CSS and JS, no frameworks.
 - **Slides at the end are made with Gamma** (via the Gamma connector, if the session has it) and must match the app's quality. Cover the 5–6 required slides with real app screenshots, and use the app's colors and fonts so the deck matches. The guide asks for a *Microsoft PowerPoint* presentation, so export the deck from Gamma as `.pptx` for submission.
