@@ -52,3 +52,29 @@ function get_category_options($db, $userId)
     }
     return $rows;
 }
+
+// Every budget with how much was spent against it in one month
+// ('2026-12'). Spending in a sub-category counts toward its main
+// category: Groceries counts toward Food's budget.
+function get_budget_progress($db, $userId, $month)
+{
+    $stmt = $db->prepare("
+        SELECT b.id, b.category_id, b.monthly_limit, c.name, c.icon,
+               COALESCE(s.spent, 0) AS spent
+        FROM budgets b
+        JOIN categories c ON c.id = b.category_id
+        LEFT JOIN (
+            -- Spending per main category: a sub-category's money is grouped under its parent.
+            SELECT COALESCE(cat.parent_id, cat.id) AS main_id, SUM(t.amount) AS spent
+            FROM transactions t
+            JOIN categories cat ON cat.id = t.category_id
+            WHERE t.user_id = ? AND cat.type = 'expense'
+              AND DATE_FORMAT(t.transaction_date, '%Y-%m') = ?
+            GROUP BY main_id
+        ) s ON s.main_id = b.category_id
+        WHERE b.user_id = ?
+        ORDER BY (COALESCE(s.spent, 0) / b.monthly_limit) DESC, c.name   -- closest to the limit first
+    ");
+    $stmt->execute([$userId, $month, $userId]);
+    return $stmt->fetchAll();
+}

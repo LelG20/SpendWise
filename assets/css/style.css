@@ -469,3 +469,20 @@ td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middl
 .txn-what strong { display: block; font-weight: 500; }
 .txn-what .muted { font-size: 12px; }
 .field input.amount-input { font-size: 22px; font-weight: 300; }   /* the main number, shown big */
+
+/* Budgets page */
+.budget-list { list-style: none; margin: 0; padding: 0; }
+.budget-row { padding: 16px 0; border-top: 1px solid var(--mist); }
+.budget-row:first-child { border-top: 0; padding-top: 4px; }
+.budget-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.budget-top strong { font-weight: 500; }
+.budget-amounts { margin-left: auto; white-space: nowrap; }
+.bar { height: 10px; border-radius: var(--radius-pill); background: var(--mist); overflow: hidden; }
+.bar span {
+    display: block; height: 100%; border-radius: inherit; background: var(--plum);
+    transition: width 0.6s ease;   /* smooth when the page loads with a new width */
+}
+.is-close .bar span { background: var(--bloom); }
+.is-over .bar span  { background: var(--rose); }
+.budget-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 13px; }
+.budget-bottom .row-actions { margin-right: -8px; }
