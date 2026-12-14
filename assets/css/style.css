@@ -486,3 +486,31 @@ td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middl
 .is-over .bar span  { background: var(--rose); }
 .budget-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 13px; }
 .budget-bottom .row-actions { margin-right: -8px; }
+
+/* Savings goals page */
+.ring { flex-shrink: 0; transform: rotate(-90deg); }   /* start filling from 12 o'clock */
+.ring circle { fill: none; stroke-width: 9; }
+.ring-track { stroke: var(--mist); }
+.ring-fill { stroke: var(--bloom); stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+.ring text {
+    transform: rotate(90deg); transform-origin: 44px 44px;   /* undo the turn so the text is upright */
+    font-family: var(--font-body); font-size: 17px; font-weight: 600; fill: var(--plum);
+    font-variant-numeric: tabular-nums;
+}
+.is-done .ring-fill { stroke: var(--leaf); }
+.goal-card { display: flex; gap: 20px; align-items: flex-start; }
+.goal-body { flex: 1; min-width: 0; }
+.goal-body h2 { margin-bottom: 2px; }
+.goal-amounts { font-size: 15px; }
+.goal-amounts strong { font-size: 22px; font-weight: 400; }
+.goal-pace { font-size: 13px; margin-top: 2px; }
+.is-done .goal-pace { color: var(--leaf); font-weight: 500; }
+.goal-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.add-money { display: flex; gap: 8px; align-items: flex-start; }
+.add-money .field { margin: 0; }
+.add-money .field input { width: 120px; padding: 8px 12px; }
+.add-money .btn { white-space: nowrap; padding-top: 9px; padding-bottom: 9px; }
+@media (max-width: 480px) {
+    .goal-card { gap: 14px; }
+    .goal-card .ring { width: 64px; height: 64px; }
+}

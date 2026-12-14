@@ -143,3 +143,18 @@ function shift_month($month, $by)
 {
     return date('Y-m', strtotime($month . '-01 ' . ($by >= 0 ? '+' : '') . $by . ' month'));
 }
+
+// ---------- Progress ring ----------
+
+// A circle that fills up to $percent (0–100), used for savings goals.
+// pathLength="100" lets us treat the circle's edge as 100 units long,
+// so "how much to leave empty" is simply 100 minus the percentage.
+function progress_ring($percent, $size = 88)
+{
+    $percent = max(0, min(100, $percent));
+    return '<svg class="ring" width="' . $size . '" height="' . $size . '" viewBox="0 0 88 88" aria-hidden="true">'
+         . '<circle class="ring-track" cx="44" cy="44" r="36" />'
+         . '<circle class="ring-fill" cx="44" cy="44" r="36" pathLength="100" stroke-dasharray="100" stroke-dashoffset="' . round(100 - $percent, 2) . '" />'
+         . '<text x="44" y="49" text-anchor="middle">' . floor($percent) . '%</text>'
+         . '</svg>';
+}
