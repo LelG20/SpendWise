@@ -375,7 +375,7 @@ td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middl
 
 /* A column of tiles with space between them. */
 .stack { display: grid; gap: 16px; align-content: start; }
-.split > div:first-child { display: grid; gap: 16px; align-content: start; }
+.split > div:first-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }   /* minmax(0,…) lets wide tables scroll instead of widening the page */
 
 .form-lead { font-size: 14px; margin: -6px 0 16px; }
 
@@ -446,3 +446,26 @@ td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middl
 }
 .segmented input:checked + label { background: var(--tile); color: var(--plum); box-shadow: 0 1px 3px rgba(38, 26, 59, 0.15); }
 .segmented input:focus-visible + label { outline: 3px solid var(--bloom); outline-offset: 2px; }
+
+/* Transactions page */
+.sr-only {   /* hidden on screen, still read by screen readers */
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.month-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.month-nav h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 28px; flex: 1; text-align: center; }
+.month-nav .btn-ghost { font-size: 30px; line-height: 1; padding: 4px 14px 8px; }
+.nowrap { white-space: nowrap; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters select {
+    flex: 1 1 160px; padding: 9px 12px; font: inherit; font-size: 14px; color: var(--plum);
+    background: var(--tile); border: 1.5px solid var(--lilac); border-radius: var(--radius-sm);
+}
+.totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--mist); }
+.totals .tile-title { margin-bottom: 2px; }
+.totals .num { font-size: clamp(18px, 2.4vw, 24px); font-weight: 300; }
+.totals .num.in, .totals .num.over { font-weight: 400; }
+.txn-what { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+.txn-what strong { display: block; font-weight: 500; }
+.txn-what .muted { font-size: 12px; }
+.field input.amount-input { font-size: 22px; font-weight: 300; }   /* the main number, shown big */

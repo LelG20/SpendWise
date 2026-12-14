@@ -119,3 +119,27 @@ function invalid_attr($errors, $key)
 {
     return isset($errors[$key]) ? 'aria-invalid="true"' : '';
 }
+
+// ---------- Months ----------
+
+// The month in the address bar (?month=2026-12), or this month if it is missing or invalid.
+function month_from_url()
+{
+    $month = $_GET['month'] ?? '';
+    if (preg_match('/^(\d{4})-(\d{2})$/', $month, $parts) && checkdate((int) $parts[2], 1, (int) $parts[1])) {
+        return $month;
+    }
+    return date('Y-m');
+}
+
+// "2026-12" -> "December 2026"
+function month_label($month)
+{
+    return date('F Y', strtotime($month . '-01'));
+}
+
+// The month before or after: shift_month('2026-12', 1) -> '2027-01'
+function shift_month($month, $by)
+{
+    return date('Y-m', strtotime($month . '-01 ' . ($by >= 0 ? '+' : '') . $by . ' month'));
+}

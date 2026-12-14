@@ -30,3 +30,25 @@ function get_accounts($db, $userId)
     $stmt->execute([$userId]);
     return $stmt->fetchAll();
 }
+
+// All of a user's categories in dropdown order: each main category
+// followed by its sub-categories. Each row gets a "label" like
+// "Food" or "Food › Groceries".
+function get_category_options($db, $userId)
+{
+    $stmt = $db->prepare("
+        SELECT c.id, c.name, c.icon, c.type, c.parent_id, p.name AS parent_name
+        FROM categories c
+        LEFT JOIN categories p ON p.id = c.parent_id   -- LEFT JOIN: main categories have no parent
+        WHERE c.user_id = ?
+        ORDER BY c.type DESC,                          -- 'expense' before 'income'
+                 COALESCE(p.name, c.name),             -- keep each family together
+                 c.parent_id IS NOT NULL,              -- the main category first
+                 c.name");
+    $stmt->execute([$userId]);
+    $rows = $stmt->fetchAll();
+    foreach ($rows as &$row) {
+        $row['label'] = $row['parent_name'] === null ? $row['name'] : $row['parent_name'] . ' › ' . $row['name'];
+    }
+    return $rows;
+}
