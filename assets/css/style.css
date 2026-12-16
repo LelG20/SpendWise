@@ -530,6 +530,22 @@ td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middl
 .thin-bar span { display: block; height: 100%; background: var(--plum); transition: width 0.6s ease; }
 .thin-bar.is-over span { background: var(--rose); }
 
+/* Spending by category: one bar split into shares, with a legend */
+.cat-split { margin-bottom: 14px; }
+.split-bar { display: flex; gap: 3px; height: 16px; }
+.split-bar span {
+    min-width: 4px;   /* even a tiny share stays visible */
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgba(38, 26, 59, 0.08);   /* keeps the lightest shades visible on white */
+    transition: width 0.6s ease;
+}
+.split-legend { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 24px; }
+.split-legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 8px; align-items: center; font-size: 14px; }
+.split-legend i { width: 10px; height: 10px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(38, 26, 59, 0.15); }
+.split-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.split-amount { grid-column: 2; font-size: 18px; font-weight: 300; }
+.split-amount small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+
 /* Rows of tiles */
 .dash-row { display: grid; gap: 14px; margin-bottom: 14px; }
 .dash-row-a { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
@@ -600,9 +616,10 @@ td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middl
     .kpis .kpi-num { font-size: 28px; }
     .bud { grid-template-columns: 100px minmax(0, 1fr) 44px; font-size: 13px; }
     .hide-sm { display: none; }
+    .split-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
     .chart text { font-size: 20px; }   /* the SVG shrinks on phones, so its text is drawn bigger */
 }
 @media (prefers-reduced-motion: reduce) {
-    .goal-pill, .thin-bar span, .bar span, .ring-fill { transition: none; }
+    .goal-pill, .thin-bar span, .bar span, .ring-fill, .split-bar span { transition: none; }
     .goal-pill:hover { transform: none; }
 }

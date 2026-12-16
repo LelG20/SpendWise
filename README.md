@@ -12,7 +12,7 @@ Final assessment project for BIT221 Internet Programming. Sector: Finance and Fi
 - **Categories:** edit the default categories or add your own, with one level of sub-categories (Food › Groceries).
 - **Budgets:** set a monthly spending limit per category. Spending in a sub-category counts toward its main category.
 - **Savings goals:** save toward a target. Add money as you go. If you set a date, SpendWise works out how much to save each month.
-- **Dashboard:** shows your total balance, money in and out, and how much is left to spend. It also has a six-month cash-flow chart, spending against each budget, recent transactions, a savings goal and your accounts.
+- **Dashboard:** shows your total balance, money in and out, and how much is left to spend. It also shows where the month's money went by category, a six-month cash-flow chart, spending against each budget, recent transactions, a savings goal and your accounts.
 
 SpendWise is manual entry only: it does not connect to banks or M-Pesa. It does not give financial advice.
 

@@ -106,3 +106,21 @@ function get_monthly_totals($db, $userId, $fromMonth, $toMonth)
     }
     return $totals;
 }
+
+// How much was spent in each main spending category in one month ('2026-12'),
+// biggest first. Sub-categories are added to their parent (Groceries counts as Food).
+// Categories with no spending that month are left out.
+function get_spending_by_category($db, $userId, $month)
+{
+    $stmt = $db->prepare("
+        SELECT main.id, main.name, main.icon, SUM(t.amount) AS spent
+        FROM transactions t
+        JOIN categories c    ON c.id = t.category_id
+        JOIN categories main ON main.id = COALESCE(c.parent_id, c.id)   -- the main category
+        WHERE t.user_id = ? AND c.type = 'expense'
+          AND DATE_FORMAT(t.transaction_date, '%Y-%m') = ?
+        GROUP BY main.id, main.name, main.icon
+        ORDER BY spent DESC");
+    $stmt->execute([$userId, $month]);
+    return $stmt->fetchAll();
+}

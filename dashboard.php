@@ -2,7 +2,8 @@
 // =============================================================
 // Dashboard: the month at a glance.
 //   1. KPI tiles: total balance, money in, money out, left to spend
-//   2. Cash-flow chart for the last 6 months (an SVG drawn in PHP)
+//   2. Where the month's money went, split by category
+//      and a cash-flow chart for the last 6 months (an SVG drawn in PHP)
 //   3. Spending vs budget bars
 //   4. Recent transactions, a savings goal and the accounts
 //
@@ -39,6 +40,18 @@ function bar_height($value, $scaleTop)
 {
     return round($value / $scaleTop * 90, 1);
 }
+
+// ---------- 2b. Spending by category ----------
+// The five biggest categories get their own colour; any others are
+// added together as "Everything else" so the bar stays readable.
+$byCategory = get_spending_by_category($db, $userId, $month);
+if (count($byCategory) > 6) {
+    $rest = array_slice($byCategory, 5);
+    $byCategory = array_slice($byCategory, 0, 5);
+    $byCategory[] = ['name' => 'Everything else (' . count($rest) . ')', 'icon' => '➕', 'spent' => array_sum(array_column($rest, 'spent'))];
+}
+// Darkest colour for the biggest share, lighter as the shares get smaller.
+$categoryColours = ['#261A3B', '#6A4BC4', '#9C8BC9', '#CFC3EE', '#E4DCF6', '#F1EEF6'];
 
 // ---------- 3. Spending vs budget ----------
 $budgets = get_budget_progress($db, $userId, $month);
@@ -109,6 +122,30 @@ require __DIR__ . '/includes/header.php';
         <div class="thin-bar <?= $spentShare > 100 ? 'is-over' : '' ?>" aria-hidden="true"><span style="width: <?= min(100, round($spentShare, 1)) ?>%"></span></div>
         <p class="kpi-note"><?= $moneyIn > 0 ? round($spentShare) . "% of {$monthName}'s income spent" : "No income recorded in {$monthName}" ?></p>
     </div>
+</section>
+
+<!-- 2b. Spending by category: one bar split into each category's share -->
+<section class="tile cat-split">
+    <p class="tile-title">Where <?= $monthName ?>'s money went</p>
+    <?php if (empty($byCategory)): ?>
+        <p class="empty"><strong>No spending yet</strong>Nothing has been spent in <?= e(month_label($month)) ?>.</p>
+    <?php else: ?>
+        <!-- Each segment's width is its share of the month's spending. -->
+        <div class="split-bar" aria-hidden="true">
+            <?php foreach ($byCategory as $i => $category): ?>
+                <span style="width: <?= round($category['spent'] / $moneyOut * 100, 2) ?>%; background: <?= $categoryColours[$i] ?>"></span>
+            <?php endforeach; ?>
+        </div>
+        <ul class="split-legend">
+            <?php foreach ($byCategory as $i => $category): ?>
+                <li>
+                    <i style="background: <?= $categoryColours[$i] ?>"></i>
+                    <span class="split-name"><?= e($category['icon'] . ' ' . $category['name']) ?></span>
+                    <span class="split-amount num"><?= money($category['spent']) ?> <small><?= round($category['spent'] / $moneyOut * 100) ?>%</small></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
 </section>
 
 <section class="dash-row dash-row-a">
