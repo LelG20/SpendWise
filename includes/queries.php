@@ -124,3 +124,41 @@ function get_spending_by_category($db, $userId, $month)
     $stmt->execute([$userId, $month]);
     return $stmt->fetchAll();
 }
+
+// Adds a transaction for every recurring payment whose day has come,
+// then moves each rule's next_date forward. If a rule was due several
+// times since the user's last visit (e.g. a weekly payment, 3 weeks
+// away), it adds one transaction per missed date.
+// XAMPP has no scheduler to do this at midnight, so pages that show
+// money call this first: entries appear the first time the user looks.
+function post_due_recurring($db, $userId)
+{
+    $today = date('Y-m-d');
+    $db->beginTransaction();
+    try {
+        // FOR UPDATE locks these rules until commit(), so two tabs opening
+        // at the same moment can't both add the same transaction.
+        $stmt = $db->prepare('SELECT * FROM recurring_transactions WHERE user_id = ? AND next_date <= ? FOR UPDATE');
+        $stmt->execute([$userId, $today]);
+        $due = $stmt->fetchAll();
+
+        $insert = $db->prepare('INSERT INTO transactions (user_id, category_id, account_id, recurring_id, amount, description, transaction_date)
+                                VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $moveOn = $db->prepare('UPDATE recurring_transactions SET next_date = ? WHERE id = ?');
+
+        foreach ($due as $rule) {
+            $date = $rule['next_date'];
+            while ($date <= $today) {   // 'YYYY-MM-DD' text compares in date order
+                $insert->execute([$userId, $rule['category_id'], $rule['account_id'], $rule['id'],
+                                  $rule['amount'], $rule['description'], $date]);
+                $date = next_due_date($date, $rule['frequency'], (int) $rule['day_of_month']);
+            }
+            $moveOn->execute([$date, $rule['id']]);
+        }
+        $db->commit();
+    } catch (PDOException $e) {
+        // Undo the half-done work; the page still loads and we try again next visit.
+        $db->rollBack();
+        error_log('SpendWise recurring payments failed: ' . $e->getMessage());
+    }
+}

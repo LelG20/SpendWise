@@ -15,6 +15,7 @@ require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/queries.php';
 $userId = require_login();
+post_due_recurring($db, $userId);   // add any recurring payments due by today
 
 $errors = [];
 $form = ['id' => '', 'type' => 'expense', 'category_id' => '', 'account_id' => '',
@@ -60,6 +61,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (!valid_date($form['transaction_date'])) {
             $errors['transaction_date'] = 'Choose a date.';
+        } elseif (is_future($form['transaction_date'])) {
+            // Money can't move on a day that hasn't happened. Payments that
+            // repeat are set up as recurring and added when their day comes.
+            $errors['transaction_date'] = "That day hasn't happened yet. For a payment that repeats, use Recurring.";
         }
         if (mb_strlen($form['description']) > 255) {
             $errors['description'] = 'Keep the description under 255 characters.';
@@ -133,7 +138,7 @@ if ($categoryId > 0) {
 }
 
 $stmt = $db->prepare('
-    SELECT t.id, t.amount, t.description, t.transaction_date,
+    SELECT t.id, t.amount, t.description, t.transaction_date, t.recurring_id,
            c.name AS category_name, c.icon AS category_icon, c.type,
            p.name AS parent_name,
            a.name AS account_name, a.icon AS account_icon
@@ -232,7 +237,7 @@ require __DIR__ . '/includes/header.php';
                                         <span class="icon-circle small" aria-hidden="true"><?= e($row['category_icon']) ?></span>
                                         <div>
                                             <strong><?= e($row['description'] ?? $row['category_name']) ?></strong>
-                                            <span class="muted"><?= e($row['parent_name'] === null ? $row['category_name'] : $row['parent_name'] . ' › ' . $row['category_name']) ?></span>
+                                            <span class="muted"><?= e($row['parent_name'] === null ? $row['category_name'] : $row['parent_name'] . ' › ' . $row['category_name']) ?><?= $row['recurring_id'] !== null ? ' · ↻ Recurring' : '' ?></span>
                                         </div>
                                     </div>
                                 </td>
@@ -317,9 +322,10 @@ require __DIR__ . '/includes/header.php';
                 </div>
                 <div class="field">
                     <label for="tx_date">Date</label>
-                    <input type="date" id="tx_date" name="transaction_date" required
+                    <!-- max = today: the browser won't accept a later date. PHP checks again. -->
+                    <input type="date" id="tx_date" name="transaction_date" required max="<?= date('Y-m-d') ?>"
                            value="<?= e($form['transaction_date']) ?>" <?= invalid_attr($errors, 'transaction_date') ?>
-                           data-error="Choose a date.">
+                           data-error="Choose today or an earlier date.">
                     <?= field_error($errors, 'transaction_date', 'tx_date') ?>
                 </div>
             </div>

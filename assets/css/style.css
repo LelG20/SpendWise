@@ -503,7 +503,10 @@ td { padding: 11px 8px; border-top: 1px solid var(--mist); vertical-align: middl
 .totals .num.in, .totals .num.over { font-weight: 400; }
 .txn-what { display: flex; align-items: center; gap: 10px; min-width: 180px; }
 .txn-what strong { display: block; font-weight: 500; }
-.txn-what .muted { font-size: 12px; }
+.txn-what .muted { display: block; font-size: 12px; }
+
+/* Recurring page */
+.form-note { margin: -4px 0 16px; font-size: 13px; color: var(--muted); }
 .field input.amount-input { font-size: 22px; font-weight: 300; }   /* the main number, shown big */
 
 /* Budgets page */

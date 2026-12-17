@@ -11,6 +11,7 @@
 $navLinks = [
     'dashboard'    => ['dashboard.php',    'Dashboard',     '📊'],
     'transactions' => ['transactions.php', 'Transactions',  '🧾'],
+    'recurring'    => ['recurring.php',    'Recurring',     '🔁'],
     'accounts'     => ['accounts.php',     'Accounts',      '👛'],
     'budgets'      => ['budgets.php',      'Budgets',       '🎯'],
     'goals'        => ['goals.php',        'Savings goals', '🌱'],

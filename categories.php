@@ -128,7 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ---------- Delete a category ----------
     // Its sub-categories go too (ON DELETE CASCADE), and so do any budgets
-    // on them. If any of them has transactions, the database refuses and we
+    // on them. If any of them has transactions or recurring payments, the database refuses and we
     // undo everything (rollBack).
     if ($action === 'delete') {
         $id = (int) ($_POST['id'] ?? 0);
@@ -143,7 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Category deleted.');
         } catch (PDOException $e) {
             $db->rollBack();
-            flash("That category (or one of its sub-categories) has transactions, so it can't be deleted.");
+            flash("That category (or one of its sub-categories) has transactions or recurring payments, so it can't be deleted.");
         }
         redirect('categories.php');
     }

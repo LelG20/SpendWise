@@ -16,8 +16,8 @@ SET NAMES utf8mb4;
 -- users: one row per person who signs up.
 -- We store a password HASH (from PHP's password_hash), never the
 -- real password, so a leaked database does not leak passwords.
--- To delete a user: DELETE their transactions and transfers
--- first, then the user. (Deleting the user alone fails, because
+-- To delete a user: DELETE their transactions, transfers and
+-- recurring payments first, then the user. (Deleting the user alone fails, because
 -- their own categories and accounts are still in use.)
 -- -------------------------------------------------------------
 CREATE TABLE users (
@@ -79,6 +79,37 @@ CREATE TABLE accounts (
 ) ENGINE=InnoDB;
 
 -- -------------------------------------------------------------
+-- recurring_transactions: payments that repeat, like rent, a data
+-- bundle or a subscription. A row here is a RULE, not money.
+-- On the day a rule is due, PHP adds a normal transaction from it
+-- and moves next_date forward (post_due_recurring() in
+-- includes/queries.php). So no transaction is ever dated after
+-- today, but the user never has to type the same entry again.
+--
+-- day_of_month: the day of the month it was set up for (1-31).
+-- Kept so a payment on the 31st returns to the 31st after a short
+-- month: 31 Jan -> 28 Feb -> 31 Mar.
+-- -------------------------------------------------------------
+CREATE TABLE recurring_transactions (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    user_id      INT NOT NULL,
+    category_id  INT NOT NULL,
+    account_id   INT NOT NULL,
+    amount       DECIMAL(10,2) NOT NULL CHECK (amount > 0),
+    description  VARCHAR(255) NOT NULL,           -- its name, e.g. "Netflix"
+    frequency    ENUM('weekly', 'monthly', 'yearly') NOT NULL,
+    next_date    DATE NOT NULL,                   -- the next day a transaction is due
+    day_of_month TINYINT NOT NULL CHECK (day_of_month BETWEEN 1 AND 31),
+    created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id)     REFERENCES users(id)      ON DELETE CASCADE,
+    -- Like transactions: a category or account used by a rule can't be deleted.
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT,
+    FOREIGN KEY (account_id)  REFERENCES accounts(id)   ON DELETE RESTRICT,
+    -- Finds "this user's rules that are due" quickly.
+    INDEX idx_user_next (user_id, next_date)
+) ENGINE=InnoDB;
+
+-- -------------------------------------------------------------
 -- transactions: every income or expense a user records.
 -- DECIMAL(10,2) stores money exactly; FLOAT would cause rounding
 -- errors (0.1 + 0.2 != 0.3).
@@ -88,6 +119,7 @@ CREATE TABLE transactions (
     user_id          INT NOT NULL,
     category_id      INT NOT NULL,
     account_id       INT NOT NULL,                -- which account the money left or entered
+    recurring_id     INT NULL,                    -- the recurring rule that added it, if any
     amount           DECIMAL(10,2) NOT NULL CHECK (amount > 0),
     description      VARCHAR(255),
     transaction_date DATE NOT NULL,
@@ -98,6 +130,8 @@ CREATE TABLE transactions (
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT,
     -- An account with transactions cannot be deleted (RESTRICT).
     FOREIGN KEY (account_id)  REFERENCES accounts(id)   ON DELETE RESTRICT,
+    -- SET NULL: deleting a recurring rule keeps the transactions it already added.
+    FOREIGN KEY (recurring_id) REFERENCES recurring_transactions(id) ON DELETE SET NULL,
     -- Speeds up "this user's transactions for this month", the dashboard's main query.
     INDEX idx_user_date (user_id, transaction_date)
 ) ENGINE=InnoDB;
@@ -285,6 +319,16 @@ INSERT INTO transfers (user_id, from_account_id, to_account_id, amount, note, tr
 (@u, @mpesa, @cash, 2000, 'Withdrawal at agent',   @m1 + INTERVAL 2 DAY),
 (@u, @mpesa, @bank, 2000, 'Saving for the laptop', @m1 + INTERVAL 15 DAY),
 (@u, @mpesa, @cash, 1000, 'Withdrawal at agent',   LEAST(@m0 + INTERVAL 2 DAY, CURDATE()));
+
+-- ---------- Recurring payments ----------
+-- Allowance and rent are already recorded for this month above, so
+-- their next date is next month. The streaming plan is next due on
+-- the 21st of this month: once that day comes, SpendWise adds it to
+-- Transactions by itself the next time the demo user opens a page.
+INSERT INTO recurring_transactions (user_id, category_id, account_id, amount, description, frequency, next_date, day_of_month) VALUES
+(@u, @allowance, @mpesa, 8000, 'Monthly allowance', 'monthly', @m0 + INTERVAL 1 MONTH,                  1),
+(@u, @rent,      @mpesa, 4500, 'Hostel rent',       'monthly', @m0 + INTERVAL 1 MONTH + INTERVAL 1 DAY, 2),
+(@u, @fun,       @mpesa,  500, 'Streaming plan',    'monthly', @m0 + INTERVAL 20 DAY,                   21);
 
 -- ---------- Budgets (monthly limits) ----------
 INSERT INTO budgets (user_id, category_id, monthly_limit) VALUES

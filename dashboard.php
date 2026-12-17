@@ -15,6 +15,7 @@ require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/queries.php';
 $userId = require_login();
+post_due_recurring($db, $userId);   // add any recurring payments due by today
 
 $month = month_from_url();
 

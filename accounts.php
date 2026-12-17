@@ -12,6 +12,7 @@ require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/queries.php';
 $userId = require_login();
+post_due_recurring($db, $userId);   // add any recurring payments due by today
 
 // The kinds of account, with a label and the icon each one gets.
 $accountTypes = [
@@ -80,8 +81,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([(int) ($_POST['id'] ?? 0), $userId]);
             flash('Account deleted.');
         } catch (PDOException $e) {
-            // The database refuses (foreign key RESTRICT) while transactions or transfers use it.
-            flash("That account has transactions or transfers, so it can't be deleted. Delete those first.");
+            // The database refuses (foreign key RESTRICT) while transactions, transfers or recurring payments use it.
+            flash("That account has transactions, transfers or recurring payments, so it can't be deleted. Delete those first.");
         }
         redirect('accounts.php');
     }
@@ -112,6 +113,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (!valid_date($transferForm['transfer_date'])) {
             $transferErrors['transfer_date'] = 'Choose a date.';
+        } elseif (is_future($transferForm['transfer_date'])) {
+            $transferErrors['transfer_date'] = "That day hasn't happened yet.";
         }
         if (mb_strlen($transferForm['note']) > 255) {
             $transferErrors['note'] = 'Keep the note under 255 characters.';
@@ -326,9 +329,9 @@ require __DIR__ . '/includes/header.php';
                 </div>
                 <div class="field">
                     <label for="tr_date">Date</label>
-                    <input type="date" id="tr_date" name="transfer_date" required
+                    <input type="date" id="tr_date" name="transfer_date" required max="<?= date('Y-m-d') ?>"
                            value="<?= e($transferForm['transfer_date']) ?>" <?= invalid_attr($transferErrors, 'transfer_date') ?>
-                           data-error="Choose a date.">
+                           data-error="Choose today or an earlier date.">
                     <?= field_error($transferErrors, 'transfer_date', 'tr_date') ?>
                 </div>
             </div>

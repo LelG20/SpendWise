@@ -3,6 +3,11 @@
 // Small helper functions used by many pages.
 // =============================================================
 
+// "Today" must be Kenyan today. XAMPP's PHP is set to Europe/Berlin by
+// default, which is 2 hours behind, so late at night date() would still
+// give yesterday and a real transaction would be rejected as "future".
+date_default_timezone_set('Africa/Nairobi');
+
 // e() = "escape": make text safe to print inside HTML.
 // Turns characters like < > " into harmless codes (&lt; &gt; &quot;),
 // so a name like <script>...</script> is shown as text, never run.
@@ -118,6 +123,13 @@ function valid_date($text)
     return $date !== false && $date->format('Y-m-d') === $text;
 }
 
+// True if the date ('YYYY-MM-DD') is after today. Dates written this way
+// compare correctly as plain text: '2026-12-18' > '2026-12-17'.
+function is_future($date)
+{
+    return $date > date('Y-m-d');
+}
+
 // The message box under a form field, filled with the PHP error if there is one.
 // $id is the input's id; JavaScript reuses the same box for its own messages.
 function field_error($errors, $key, $id)
@@ -188,4 +200,21 @@ function nice_max($value)
     }
     $step = pow(10, floor(log10($value)));   // 10000 for 18000
     return ceil($value / $step) * $step;
+}
+
+// ---------- Recurring payments ----------
+
+// The next day a recurring payment is due after $date ('YYYY-MM-DD').
+// $dayOfMonth is the day it was set up for, so the 31st goes
+// 31 Jan -> 28 Feb -> 31 Mar instead of drifting to the 28th for ever.
+function next_due_date($date, $frequency, $dayOfMonth)
+{
+    if ($frequency === 'weekly') {
+        return date('Y-m-d', strtotime($date . ' +7 days'));
+    }
+    $months = ($frequency === 'yearly') ? 12 : 1;
+    // Jump from the 1st of the month: "31 Jan + 1 month" would land in March.
+    $firstOfMonth = strtotime(substr($date, 0, 7) . '-01 +' . $months . ' month');
+    $day = min($dayOfMonth, (int) date('t', $firstOfMonth));   // 't' = days in that month
+    return date('Y-m-', $firstOfMonth) . sprintf('%02d', $day);
 }
