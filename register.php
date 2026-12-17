@@ -169,5 +169,5 @@ require __DIR__ . '/includes/auth_top.php';
             <p class="switch">Already have an account? <a href="login.php">Log in</a></p>
         </form>
         <!-- Sign-up has its own checks (e.g. matching passwords), so it uses register.js, not forms.js. -->
-        <script src="assets/js/register.js" defer></script>
+        <script src="<?= asset('assets/js/register.js') ?>" defer></script>
 <?php require __DIR__ . '/includes/auth_bottom.php'; ?>

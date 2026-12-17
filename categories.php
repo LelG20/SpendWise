@@ -291,5 +291,5 @@ require __DIR__ . '/includes/header.php';
         </div>
     </form>
 </div>
-<script src="assets/js/categories.js" defer></script>
+<script src="<?= asset('assets/js/categories.js') ?>" defer></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -339,5 +339,5 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </div>
 </div>
-<script src="assets/js/transactions.js" defer></script>
+<script src="<?= asset('assets/js/transactions.js') ?>" defer></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

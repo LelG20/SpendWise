@@ -12,10 +12,10 @@
     <!-- Makes the page fit phone screens instead of showing a zoomed-out desktop page. -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> · SpendWise</title>
-    <link rel="stylesheet" href="assets/css/fonts.css">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="<?= asset('assets/css/fonts.css') ?>">
+    <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
     <!-- defer: download now, but run only after the page's HTML is ready. -->
-    <script src="assets/js/forms.js" defer></script>
+    <script src="<?= asset('assets/js/forms.js') ?>" defer></script>
 </head>
 <body>
 <div class="auth">

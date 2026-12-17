@@ -12,6 +12,17 @@ function e($text)
     return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 }
 
+// Link to a CSS or JS file with its last-changed time added, e.g.
+// asset('assets/js/app.js') -> 'assets/js/app.js?v=1765900000'.
+// Browsers keep (cache) these files to load pages faster. When the file
+// changes, the number changes, so the browser fetches the new version
+// instead of running an old copy.
+function asset($path)
+{
+    $file = __DIR__ . '/../' . $path;
+    return e($path) . (is_file($file) ? '?v=' . filemtime($file) : '');
+}
+
 // Send the browser to another page and stop this script.
 function redirect($url)
 {

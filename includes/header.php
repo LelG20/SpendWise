@@ -29,10 +29,10 @@ $flashMessage = take_flash();
          the menu starts closed without flashing open first. Without JavaScript the
          class is never added and the links simply stay visible. -->
     <script>document.documentElement.classList.add('js');</script>
-    <link rel="stylesheet" href="assets/css/fonts.css">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <script src="assets/js/forms.js" defer></script>
-    <script src="assets/js/app.js" defer></script>
+    <link rel="stylesheet" href="<?= asset('assets/css/fonts.css') ?>">
+    <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
+    <script src="<?= asset('assets/js/forms.js') ?>" defer></script>
+    <script src="<?= asset('assets/js/app.js') ?>" defer></script>
 </head>
 <body>
 <div class="app">
