@@ -4,7 +4,7 @@ Final Assessment project for an Internet Programming course. Sector: Finance and
 
 ## What it is
 A web app that helps students and beginner budgeters manage limited or irregular income. Users can:
-- record income and expenses
+- record income and expenses (never dated after today), and set up recurring payments that are added on their due dates
 - keep money in several accounts (M-Pesa, Cash, Bank...) and transfer between them (transfers never count as spending)
 - categorize transactions, with their own editable categories and one level of sub-categories
 - set monthly spending limits (budgets) per category
@@ -59,3 +59,4 @@ Jacaranda palette on a fintech-dashboard layout (from a reference the student su
 - 2026-12-13: added accounts + transfers to the schema; design direction chosen. The student's XAMPP still has the older schema: re-import `database/spendwise.sql` (it drops and recreates the database).
 - 2026-12-14: sign-up works end to end (`register.php` + `assets/js/register.js`): server-side validation, password hashing, default categories + Cash account in one DB transaction, session login. `dashboard.php` is a placeholder; `login.php` does not exist yet.
 - 2026-12-14: all core features built and tested in a headless browser (not yet in the student's XAMPP): log in/out, accounts + transfers, categories, transactions, budgets, savings goals, and the real dashboard. `database/spendwise.sql` now ends with synthetic demo data (log-in `demo@spendwise.test` / `demo1234`, dates relative to `CURDATE()`). README.md covers setup, structure, database design and an AI acknowledgement draft that the student must check. Still to do: the student tests in XAMPP, Gamma slides (`.pptx`), defense practice, merge the branch into `main` before submission.
+- 2026-12-17: phone hamburger menu; cache-busting `asset()` links; no transaction or transfer can be dated after today (JS `max` + PHP check; timezone set to Africa/Nairobi); recurring payments (`recurring.php`, `recurring_transactions` table, `post_due_recurring()` adds due ones when a money page opens). The student's XAMPP needs `database/spendwise.sql` re-imported for the new table.

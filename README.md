@@ -8,7 +8,8 @@ Final assessment project for BIT221 Internet Programming. Sector: Finance and Fi
 
 - **Accounts:** keep money in several places (M-Pesa, Cash, Bank) and see each balance.
 - **Transfers:** move money between your accounts. A transfer is not spending, so it never counts as an expense.
-- **Transactions:** record income and expenses. Edit or delete them, and filter by month, account or category.
+- **Transactions:** record income and expenses. Edit or delete them, and filter by month, account or category. A transaction can't be dated after today: money can't move on a day that hasn't happened.
+- **Recurring payments:** set up rent, a data bundle or a subscription once (weekly, monthly or yearly). SpendWise adds it to Transactions on each date it's due.
 - **Categories:** edit the default categories or add your own, with one level of sub-categories (Food › Groceries).
 - **Budgets:** set a monthly spending limit per category. Spending in a sub-category counts toward its main category.
 - **Savings goals:** save toward a target. Add money as you go. If you set a date, SpendWise works out how much to save each month.
@@ -50,6 +51,7 @@ SpendWise/
 ├── logout.php           Log out (POST only)
 ├── dashboard.php        The month at a glance
 ├── transactions.php     Add, edit, delete and filter income and expenses
+├── recurring.php        Payments that repeat (rent, subscriptions)
 ├── accounts.php         Accounts and transfers between them
 ├── categories.php       Categories and sub-categories
 ├── budgets.php          Monthly limits per category
@@ -57,7 +59,7 @@ SpendWise/
 ├── includes/
 │   ├── db.php           Database connection (PDO)
 │   ├── functions.php    Shared helpers: escaping, CSRF, flash messages, money and month formatting, validation
-│   ├── queries.php      Database queries used by more than one page (balances, budgets, monthly totals)
+│   ├── queries.php      Database queries used by more than one page (balances, budgets, monthly totals, adding due recurring payments)
 │   ├── default_categories.php  The categories every new user starts with
 │   ├── header.php / footer.php       Layout around logged-in pages (sidebar)
 │   └── auth_top.php / auth_bottom.php  Layout around the sign-up and log-in pages
@@ -82,8 +84,10 @@ Each page follows the same pattern, from top to bottom:
 
 ```
 users ─┬─< accounts ──────┬─< transactions >── categories ─┐
+       │                  │        └── recurring_id ─> recurring_transactions (the rule that added it)
        │                  └─< transfers (from / to)        │ parent_id
        ├─< categories ─────────────────────────────────────┘ (one level of sub-categories)
+       ├─< recurring_transactions >── categories, accounts
        ├─< budgets >── categories   (one per category, UNIQUE user + category)
        └─< savings_goals
 ```
@@ -91,6 +95,7 @@ users ─┬─< accounts ──────┬─< transactions >── categor
 - **Balances are never stored.** An account's balance is calculated each time: opening balance + income − expenses + transfers in − transfers out. A stored balance could drift out of step with the transactions.
 - **A transaction's type comes from its category.** An expense is anything in an expense category, so the two can never disagree.
 - **Transfers have their own table.** Moving money between accounts changes balances but is never counted as income or spending.
+- **Recurring payments are rules, not money.** `recurring_transactions` stores what repeats and its `next_date`. When the user opens a page, `post_due_recurring()` adds a normal transaction for every date that has come and moves `next_date` on. XAMPP has no scheduler to do this at midnight, so it runs on the next visit instead. It runs inside a database transaction with `SELECT … FOR UPDATE`, so two tabs opening at once can't add the same payment twice. This keeps the rule that no transaction is dated after today.
 - **Foreign keys protect the data.** You can't delete an account or category that transactions still use. A user's rows are deleted with the user (`ON DELETE CASCADE`).
 - **Every query includes the user's id** (`WHERE ... AND user_id = ?`), so users can only see and change their own data.
 
