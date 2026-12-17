@@ -50,7 +50,7 @@ The full guide is not in the repo. What it means for the build:
 Jacaranda palette on a fintech-dashboard layout (from a reference the student supplied). Mockup: `docs/design/dashboard-mockup.html` (+ `.png`). Build the real CSS from it.
 - **Colors:** canvas `#F1EEF6`, tiles `#FFFFFF`, plum `#261A3B` (text, dark data), jacaranda `#6A4BC4` (accent, buttons), lilac `#CFC3EE` (light data), mist `#E8E2F3` (tracks, dividers), muted `#74698A`, rose `#C2335B` (over budget only), leaf `#2F8F5B` (money in only).
 - **Type:** Instrument Serif for page titles and the savings number; Hanken Grotesk (300 for big KPI numbers, 400–600 elsewhere) for everything else; tabular numbers for money.
-- **Layout:** left sidebar nav (becomes a scrolling top tab row on phones); KPI tile row; cash-flow chart (money in up, money out down, current month emphasized) as the centerpiece; spending-vs-budget bars; transactions table; pill-shaped savings card with a progress ring.
+- **Layout:** left sidebar nav (becomes a top bar with a hamburger menu on phones); KPI tile row; cash-flow chart (money in up, money out down, current month emphasized) as the centerpiece; spending-vs-budget bars; transactions table; pill-shaped savings card with a progress ring.
 
 ## Status
 - 2026-12-06: project context set up.

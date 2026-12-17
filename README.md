@@ -21,7 +21,7 @@ SpendWise is manual entry only: it does not connect to banks or M-Pesa. It does 
 | Technology | What it does in SpendWise |
 |---|---|
 | HTML | Structures every page: forms, tables, and the dashboard's SVG chart |
-| CSS | Plain CSS with custom properties (`assets/css/style.css`). The layout is responsive: the sidebar becomes a top tab row on phones. |
+| CSS | Plain CSS with custom properties (`assets/css/style.css`). The layout is responsive: on phones the sidebar becomes a top bar with a hamburger menu. |
 | JavaScript | Plain JS. It validates forms in the browser, asks before deleting, filters the category list by type, and fades the success messages. |
 | PHP | Server logic: sessions and log-in, validation, database queries, and drawing the chart |
 | MySQL | Stores all data. PHP talks to it through PDO with prepared statements. |

@@ -205,7 +205,7 @@ a { color: var(--bloom); font-weight: 600; }
 
 /* ---------- 6. App layout (logged-in pages) ----------
    A sidebar on the left and the page on the right.
-   On phones the sidebar becomes a scrolling row of tabs at the top. */
+   On phones the sidebar becomes a top bar with a hamburger menu. */
 .app {
     display: grid;
     grid-template-columns: 232px minmax(0, 1fr);   /* minmax(0,…) stops wide tables stretching the page */
@@ -256,6 +256,34 @@ a { color: var(--bloom); font-weight: 600; }
 
 .main { padding: 28px 32px 48px; }
 
+/* Hamburger button: three lines that turn into an X when the menu is open.
+   Hidden on wide screens; the phone rules below show it. */
+.menu-btn {
+    display: none;
+    width: 44px; height: 44px;          /* big enough to tap */
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+.menu-btn:hover { background: var(--mist); }
+.menu-btn span {
+    display: block;
+    width: 22px; height: 2px;
+    border-radius: 2px;
+    background: var(--plum);
+    transition: transform 0.2s, opacity 0.2s;
+}
+/* Open: the top and bottom lines rotate into an X, the middle one fades. */
+.menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.menu-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
 /* Page title row: big serif title, actions on the right. */
 .page-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 22px; }
 .page-head h1 { font-family: var(--font-display); font-weight: 400; font-size: 40px; line-height: 1.1; margin-right: auto; }
@@ -264,21 +292,28 @@ a { color: var(--bloom); font-weight: 600; }
     /* auto 1fr: the top bar takes only the height it needs; the page gets the rest. */
     .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     .side {
-        position: static;
+        z-index: 10;             /* stays above the page while it scrolls under the bar */
         height: auto;
         flex-direction: row;
+        flex-wrap: wrap;         /* the open menu drops onto its own lines below the logo */
         align-items: center;
-        gap: 12px;
-        padding: 12px 16px;
-        overflow-x: auto;        /* swipe sideways through the links */
+        gap: 8px;
+        padding: 10px 16px;
         border-right: 0;
         border-bottom: 1px solid var(--mist);
     }
-    .side .logo { font-size: 26px; padding: 0; flex: none; }
-    .nav { flex-direction: row; }
-    .nav a { white-space: nowrap; padding: 8px 10px; font-size: 14px; }
-    .me { margin: 0; flex: none; padding: 0; }
-    .me .avatar, .me-name { display: none; }
+    .side .logo { font-size: 26px; padding: 0; margin-right: auto; }
+    .menu-btn { display: flex; }
+    /* The links and the user box each take a full row. */
+    .nav { flex-basis: 100%; padding-top: 6px; }
+    .me { flex-basis: 100%; margin: 0; padding: 12px 6px 4px; border-top: 1px solid var(--mist); }
+
+    /* With JavaScript on, the menu is closed until the hamburger opens it. */
+    .js .side:not(.is-open) .nav,
+    .js .side:not(.is-open) .me { display: none; }
+    /* Without JavaScript there is no working button, so hide it and keep the links showing. */
+    html:not(.js) .menu-btn { display: none; }
+
     .main { padding: 20px 16px 40px; }
     .page-head h1 { font-size: 32px; width: 100%; }
 }

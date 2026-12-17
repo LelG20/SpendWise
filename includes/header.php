@@ -25,6 +25,10 @@ $flashMessage = take_flash();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> · SpendWise</title>
+    <!-- Mark the page as "JavaScript is on" before anything is drawn, so on phones
+         the menu starts closed without flashing open first. Without JavaScript the
+         class is never added and the links simply stay visible. -->
+    <script>document.documentElement.classList.add('js');</script>
     <link rel="stylesheet" href="assets/css/fonts.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/js/forms.js" defer></script>
@@ -36,7 +40,12 @@ $flashMessage = take_flash();
     <aside class="side">
         <a class="logo" href="dashboard.php">Spend<span>Wise</span></a>
 
-        <nav class="nav" aria-label="Main">
+        <!-- Hamburger button: only shown on phones (see style.css); app.js opens and closes the menu. -->
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="main-nav user-box" aria-label="Open menu">
+            <span></span><span></span><span></span>
+        </button>
+
+        <nav class="nav" id="main-nav" aria-label="Main">
             <?php foreach ($navLinks as $key => [$file, $label, $icon]): ?>
                 <a href="<?= $file ?>" class="<?= $key === $activePage ? 'on' : '' ?>"
                    <?= $key === $activePage ? 'aria-current="page"' : '' ?>>
@@ -45,7 +54,7 @@ $flashMessage = take_flash();
             <?php endforeach; ?>
         </nav>
 
-        <div class="me">
+        <div class="me" id="user-box">
             <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($_SESSION['user_name'], 0, 1))) ?></span>
             <span class="me-name"><?= e($_SESSION['user_name']) ?></span>
             <!-- Logging out changes something, so it is a POST form, not a plain link. -->
