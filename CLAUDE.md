@@ -31,7 +31,8 @@ The student uses AI for brainstorming, explanations, and debugging, and must rev
 ## Assessment requirements (BIT221 / DIT142 final project, 60 marks)
 The full guide is not in the repo. What it means for the build:
 - **Every core feature above must work.** The demo and functionality criterion carries 10 marks, the most of any.
-- **Each technology must be visible.** HTML structures the pages. CSS must be responsive. JavaScript handles interactivity and client-side form validation. PHP holds the server logic. MySQL holds the data. Each one is worth 5 marks.
+- **Each technology must be visible.** HTML structures the pages. CSS must be responsive. JavaScript handles interactivity and client-side form validation. PHP holds the server logic. MySQL holds the data. The rubric gives 5 marks each to HTML & CSS (together), JavaScript, PHP, and MySQL design & integration.
+- **Full rubric (60):** concept note 5, problem definition 5, slides 5, demo & functionality 10, HTML & CSS 5, JavaScript 5, PHP 5, MySQL 5, GitHub & version control 5, code understanding & technical defense 5, Q&A 5.
 - **Validation and error handling:** validate on the client in JS and again on the server in PHP. Handle errors so they don't crash the app.
 - **Code quality:** organize files sensibly and write meaningful comments. The panel will ask the student to explain the structure.
 - **GitHub history is graded as evidence of development.** Make small, frequent commits with clear messages. Don't squash everything into one commit.
